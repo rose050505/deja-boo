@@ -4,12 +4,11 @@ import { epitaph, isCracked, layoutStones, type Layout } from './layout.ts';
 import { ghostScale, type MomentLevel } from './moment.ts';
 import { bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite, artUrl, type GhostSpec } from './art.ts';
 import { mountGhost, type GhostHandle } from './ghost.ts';
-import { dustParticles } from './alive.ts';
 import { REVERT_STONE_LABEL, centerInView, initialStoneId, labelPlacement, tipPosition, tooltipFor } from './first-screen.ts';
 import { OBITUARY_NOTE, excerptText, obituaryHeading, obituaryRefs, titleText } from './obituary-text.ts';
 
 /** Empty sky above the first row (px, matches `.gy-inner` padding-top) so the large ghost is never cut off. */
-const SKY = 48;
+const SKY = 72;
 
 export const DEFAULT_CAPTION = 'Hover or focus a stone to read its epitaph.';
 
@@ -88,27 +87,18 @@ export function renderTombstone(dialog: HTMLDialogElement, repo: RepoEntry, t: W
 let clipCount = 0;
 const reducedMotion = (): boolean => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Dust thrown up from the stone when the ghost rises (not under reduced motion). Removed after its one animation. */
-function dustNode(box: { w: number }): { node: SVGGElement; remove: () => void } {
-  const node = s('g', { class: 'dust-burst' },
-    ...dustParticles(8).map(p => s('circle', {
-      class: 'dust', cx: 0, cy: 0, r: p.r, style: `--dx:${p.dx * (box.w / 40)}px;--dy:${p.dy}px;animation-delay:${p.delay}ms`,
-    })));
-  return { node, remove: () => node.remove() };
-}
-
 /**
  * A ghost standing on a stone's top edge. Opacity = similarity; the percentage is written next to it.
- * The first (big) ghost rises from behind the stone's top edge (a clip) and says BOO; the others are small and idle. Both are the inline ghost.svg.
+ * The first (big) ghost slips out of the stone's top edge as smoke (a clip hides it until it has formed), lunges, says BOO and settles; the others are small and only fade in from smoke. Both are the inline ghost.svg.
  */
-function ghostGlyph(similarity: number, box: { x: number; y: number; w: number }, scale: number, level: MomentLevel | undefined, o: { onBoo: (() => void) | undefined; live: GhostHandle[]; later: (ms: number, fn: () => void) => void }): SVGGElement {
+function ghostGlyph(similarity: number, box: { x: number; y: number; w: number }, scale: number, level: MomentLevel | undefined, o: { onBoo: (() => void) | undefined; live: GhostHandle[]; frame: Element }): SVGGElement {
   const big = scale > 1;
   const g: GhostSpec = big ? bigGhostSpec(similarity) : smallGhostSpec(similarity);
   const root = s('g', { class: big ? 'ghost big' : 'ghost', transform: `translate(${box.x + box.w / 2} ${box.y})` });
   const anim = s('g', { class: 'ghost-anim' });
   const holder = s('g', { opacity: g.opacity });
   if (big) {
-    // Everything below the stone's top edge is hidden: the ghost comes out from behind the stone.
+    // Everything below the stone's top edge is hidden while it comes out of the stone; the clip goes once the ghost has formed, so the lunge is never cut.
     const id = `gclip-${++clipCount}`;
     root.append(s('defs', {}, s('clipPath', { id }, s('rect', { x: -200, y: -400, width: 400, height: 400 }))));
     holder.setAttribute('clip-path', `url(#${id})`);
@@ -116,13 +106,14 @@ function ghostGlyph(similarity: number, box: { x: number; y: number; w: number }
   holder.append(anim);
   root.append(holder);
   const place = { x: g.x, y: g.y, width: g.width, height: g.height };
-  o.live.push(mountGhost(anim, { size: big ? 'big' : 'small', level: big ? level ?? null : null, reduced: reducedMotion, place, delay: 250, ...(o.onBoo ? { onBoo: o.onBoo } : {}) }));
+  const puffs = big && !reducedMotion() ? s('g', { class: 'puffs' }) : null;
+  if (puffs) root.append(puffs);
+  const onPhase = (p: string): void => { if (p !== 'hidden' && p !== 'smoke') holder.removeAttribute('clip-path'); };
+  o.live.push(mountGhost(anim, {
+    size: big ? 'big' : 'small', level: big ? level ?? null : null, reduced: reducedMotion, place, delay: big ? 0 : 250, onPhase,
+    ...(big ? { frame: o.frame } : {}), ...(puffs ? { puffs } : {}), ...(o.onBoo ? { onBoo: o.onBoo } : {}),
+  }));
   root.append(s('text', { x: g.pctX, y: g.pctY, class: big ? 'ghost-pct big' : 'ghost-pct' }, g.pct));
-  if (big && !reducedMotion()) {
-    const dust = dustNode(box);
-    root.append(dust.node);
-    o.later(1500, dust.remove);
-  }
   return root;
 }
 
@@ -315,7 +306,6 @@ export function mountGraveyard(
   /** Ghosts that are alive (timers, observers) and one-shot timers of the current haunting. */
   const live: GhostHandle[] = [];
   const timers: number[] = [];
-  const later = (ms: number, fn: () => void): void => { timers.push(window.setTimeout(fn, ms)); };
 
   return {
     open,
@@ -331,7 +321,7 @@ export function mountGraveyard(
         const box = boxes.get(id);
         if (!g || !box) continue;
         g.classList.add('haunted');
-        layer.append(ghostGlyph(similarity, box, ghostScale(index), level, { onBoo: index === 0 ? options?.onBoo : undefined, live, later }));
+        layer.append(ghostGlyph(similarity, box, ghostScale(index), level, { onBoo: index === 0 ? options?.onBoo : undefined, live, frame: wrap }));
         index++;
       }
       // The ghost layer is last in the svg, so ghosts draw over neighbouring stones.

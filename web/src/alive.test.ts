@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync } from 'node:fs';
-import { CAST_MS, castDelay, countTargets, countValue, coverBox, dustParticles, meterModel, parallaxOffset, parseObjectPosition, pupilOffset, staggerDelay } from './alive.ts';
+import { CAST_MS, castDelay, countTargets, countValue, coverBox, smokePuffs, meterModel, parallaxOffset, parseObjectPosition, pupilOffset, staggerDelay } from './alive.ts';
 import { THRESHOLDS } from './summon.ts';
 import { BLOCK_THRESHOLD, WARN_THRESHOLD } from '../../src/core/level.ts';
 import { headlineNumbers } from './first-screen.ts';
@@ -98,9 +98,12 @@ describe('motion helpers', () => {
       return Math.hypot(o.x, o.y) <= 2 + 1e-9 && o.x * dx >= 0 && o.y * dy >= 0;
     }));
   });
-  it('dust: 6 to 10 deterministic particles that fly up', () => {
-    expect(dustParticles(8)).toEqual(dustParticles(8));
-    fc.assert(fc.property(fc.integer({ min: 0, max: 40 }), n => { const d = dustParticles(n); return d.length >= 6 && d.length <= 10 && d.every(p => p.dy < 0); }));
+  it('smoke puffs: 5 to 8 deterministic circles that rise; the wisp comes first, all are gone before 2.2 s', () => {
+    expect(smokePuffs(7)).toEqual(smokePuffs(7));
+    fc.assert(fc.property(fc.integer({ min: -5, max: 40 }), n => {
+      const d = smokePuffs(n);
+      return d.length >= 5 && d.length <= 8 && d.every(p => p.dy < 0 && p.r > 0 && p.delay + p.dur <= 2200) && d[0]!.delay === 0 && new Set(d.map(p => p.tone)).size === 2;
+    }));
   });
 });
 
@@ -113,9 +116,9 @@ describe('page: the hero ghost and reduced motion', () => {
     expect(noPref).toContain('.js-reveal .reveal:not(.in)');
     expect(css.replace(noPref, '')).not.toContain('.js-reveal');
   });
-  it('under reduced motion: no fireflies, cast ring or dust; animations off; the script skips the reveal, parallax and intro', () => {
+  it('under reduced motion: no fireflies, cast ring or smoke puffs; animations off; the script skips the reveal, parallax and intro', () => {
     const reduce = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(reduce).toMatch(/\.fireflies, \.cast, \.dust-burst \{ display: none; \}/);
+    expect(reduce).toMatch(/\.fireflies, \.cast, \.puffs \{ display: none; \}/);
     expect(reduce).toMatch(/animation: none !important/);
     const motion = read('./motion.ts');
     expect(motion).toMatch(/if \(reduced \|\| typeof IntersectionObserver/);

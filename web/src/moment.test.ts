@@ -45,7 +45,7 @@ describe('reduced-motion class switch', () => {
     expect(reduce).toMatch(/\.edge-block\s*\{[^}]*opacity/);
     // every keyframe set is declared inside the no-preference block
     const noPref = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'), css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    for (const name of ['shake', 'ghost-rise', 'drift', 'edge-flash', 'stamp-in', 'crack-flash']) expect(noPref).toContain(`@keyframes ${name}`);
+    for (const name of ['shake', 'g-smoke', 'g-scare', 'drift', 'edge-flash', 'stamp-in', 'crack-flash']) expect(noPref).toContain(`@keyframes ${name}`);
   });
   it('blood red is used for the block stamp and edge only', () => {
     const blocks = css.split('}').filter(b => !/\d%\s*\{/.test(b) && /var\(--blood\)|rgba\(192, ?57, ?43/.test(b));

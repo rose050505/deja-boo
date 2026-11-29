@@ -16,6 +16,12 @@ export const BIG_GHOST_W = Math.round((BIG_GHOST_H * GHOST_VB_W) / GHOST_VB_H);
 export const BIG_GHOST_GAP = 2;
 /** Height of the page's top above the stone's top edge, bob included (the bob lifts at most 3 px). */
 export const BIG_GHOST_RISE = 100;
+/**
+ * The scare grows the big ghost to LUNGE_SCALE (1.6) from 50% / 60% of its box, a little up and toward the centre. Measured from the stone's top edge: the page top then lies about 162 px above it, the left edge about 115 px left of the centre.
+ * BIG_GHOST_PEAK_RISE and BIG_GHOST_PEAK_LEFT leave a few px spare; centring uses them so the peak is never cut by the scroll area.
+ */
+export const BIG_GHOST_PEAK_RISE = 170;
+export const BIG_GHOST_PEAK_LEFT = 120;
 /** Gap between the big ghost and the big percentage, and the width reserved for "100%" at 22px bold. */
 export const PCT_GAP = 8;
 export const PCT_W = 60;
@@ -61,13 +67,13 @@ export function bigGhostSpec(similarity: number): GhostSpec {
   };
 }
 
-/** Scroll-content extent (before the sky padding) of the stone, the whole big ghost and its percentage. Invariant: contains the stone box, the ghost box above the stone and the percentage. */
+/** Scroll-content extent (before the sky padding) of the stone, the whole big ghost at its 1.6x peak and its percentage. Invariant: contains the stone box, the ghost box above the stone, the peak of the lunge and the percentage. */
 export function bigGhostExtent(box: { x: number; y: number; w: number; h: number }): Extent {
   const cx = box.x + box.w / 2;
   return {
-    left: Math.min(cx - BIG_GHOST_W / 2, box.x),
+    left: Math.min(cx - BIG_GHOST_PEAK_LEFT, box.x),
     right: Math.max(cx + BIG_GHOST_W / 2 + PCT_GAP + PCT_W, box.x + box.w),
-    top: box.y - BIG_GHOST_RISE,
+    top: box.y - BIG_GHOST_PEAK_RISE,
     bottom: box.y + box.h,
   };
 }

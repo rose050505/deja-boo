@@ -178,7 +178,7 @@ main { position: relative; z-index: 1; display: grid; grid-template-columns: min
   .gy-stage.has-evidence { grid-template-columns: minmax(0, 1fr) minmax(21rem, 27rem); }
 }
 .gy-scroll { overflow: auto; max-height: 62vh; }
-.gy-inner { position: relative; display: flex; padding-top: 48px; }
+.gy-inner { position: relative; display: flex; padding-top: 72px; }
 /* Row labels: a slim, semi-transparent column that fades out at its right edge; the label sits at the top of its row. */
 .row-labels { width: var(--label-w); position: sticky; left: 0; z-index: 2; flex: none; background: linear-gradient(90deg, rgba(11, 16, 32, 0.96) calc(100% - 14px), rgba(11, 16, 32, 0)); }
 .row-label { position: absolute; left: 0; right: 0; padding: 6px 16px 0 10px; font-size: 0.8125rem; overflow: hidden; white-space: nowrap; display: flex; align-items: flex-start; gap: 0.35rem; color: var(--bone); }
@@ -282,7 +282,7 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
 [hidden] { display: none !important; }
 
 /* The ghost: the inline ghost.svg. Parts are classes (g-*), state classes come from ghost.ts. Calm pose by default, BOO pose in .g-boo. */
-.ghost-anim { transform-box: fill-box; transform-origin: 50% 100%; }
+.ghost-anim { transform-box: fill-box; transform-origin: 50% 60%; }
 .ghost-anim > svg { display: block; overflow: visible; }
 .g-arm-l { transform: rotate(-62deg); }
 .g-arm-r { transform: rotate(62deg); }
@@ -292,12 +292,11 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
 .g-boo .g-brows-calm, .g-boo .g-mouth-calm { display: none; }
 .g-eyes { transform: translate(var(--px, 0px), var(--py, 0px)); }
 .g-blink .g-eyes { transform: translate(var(--px, 0px), var(--py, 0px)) scaleY(0.1); }
-.g-hidden { translate: 0 125%; }
+.g-hidden { translate: 0 125%; opacity: 0; }
 .g-small .g-glow { filter: none; }
 .g-bubble { transform-box: fill-box; transform-origin: 15% 100%; }
 /* A warn is the softer ghost: no red line, only the ecto glow. Blood red stays with blocks. */
 .lv-warn .g-deleted, .lv-warn .g-strike { stroke: var(--mist); }
-.dust { fill: #8a9a8b; opacity: 0; }
 
 /* Hero: the ghost behind the cracked tombstone. Everything inside .hg-box is placed in percent of the 1344x756 picture; hero.ts sets the box like object-fit: cover. */
 .hg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -306,9 +305,12 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
 /* The stone's outline (arch) in picture percent: everything below it is hidden, so the ghost comes out from behind the stone. */
 .hg-clip { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 63.5%, 87.05% 63.5%, 86.76% 60.32%, 85.27% 57.94%, 82.74% 57.01%, 80.21% 57.41%, 78.42% 59.13%, 77.38% 62.43%, 77.23% 63.5%, 0 63.5%); }
 .hg-ghost { position: absolute; left: 82.2%; top: 43.1%; width: 8.8%; aspect-ratio: 116 / 112; translate: -50% 0; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
-.hg-anim { display: block; width: 100%; height: 100%; }
+.hg-clip.out { clip-path: none; }
+.hg-anim { display: block; width: 100%; height: 100%; --lunge-x: -14%; --lunge-y: -8%; }
+/* Smoke puffs rise from the stone's top edge, under the ghost's hem (the hem is at 87% of its box). */
+.hg-puffs { position: absolute; left: 50%; top: 87%; width: 0; height: 0; pointer-events: none; }
 .hg-anim > svg { width: 100%; height: 100%; }
-@media (max-width: 799px) { .hg-layer { inset: 0 0 auto 0; aspect-ratio: 16 / 9; } }
+@media (max-width: 799px) { .hg-layer { inset: 0 0 auto 0; aspect-ratio: 16 / 9; } .hg-puffs { scale: 0.55; } }
 
 /* Fireflies: small ecto dots. They live in the right of the hero picture and over the graveyard frame, never over the headline. */
 .fireflies { position: absolute; inset: 0; pointer-events: none; }
@@ -352,14 +354,24 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
   .g-small .g-float { animation-duration: 3.2s; }
   .g-big .g-body { animation: g-sway 2.6s ease-in-out infinite alternate; }
   .g-arm-l, .g-arm-r { transition: transform 0.14s ease-out; }
-  .g-rise { animation: ghost-rise 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
-  .g-boo { animation: g-pop 0.45s ease-out; }
-  .lv-block.g-boo { animation: g-pop 0.45s ease-out, g-shake 0.4s ease-in-out 0.1s; }
+  /* The entrance (timings come from ENTRANCE in ghost.ts as --t-*): smoke, form, scare, settle. Only transform properties, opacity and filter, on the one .ghost-anim element. The filter exists only while these classes are on. */
+  .g-smoke { animation: g-smoke var(--t-smoke) linear both; }
+  .g-small.g-smoke { animation-duration: var(--t-small); }
+  .g-form { animation: g-form var(--t-form) ease-out both; }
+  .g-scare { animation: g-scare var(--t-scare) cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+  .g-settle { animation: g-settle var(--t-settle) ease-out both; }
+  .g-scare .g-arm-l, .g-scare .g-arm-r { transition-duration: 0.05s; }
   .g-boo .g-bubble { animation: bubble-in 0.25s ease-out both; }
-  .lv-block .g-deleted, .lv-block .g-strike { animation: del-pulse 0.9s ease-in-out 3; }
+  .lv-block.g-boo .g-deleted, .lv-block.g-boo .g-strike { animation: del-pulse 0.4s ease-in-out 2; }
   .lv-warn.g-boo .g-glow { animation: warn-glow 1.2s ease-out; }
-  .g-off, .g-off * { animation-play-state: paused !important; }
-  .dust { animation: dust-puff 0.9s ease-out both; }
+  .g-off:not(.g-entering), .g-off:not(.g-entering) * { animation-play-state: paused !important; }
+  .puff { opacity: 0; filter: blur(3px); transform-box: fill-box; transform-origin: center; animation: puff-rise var(--dur) ease-out var(--delay) both; }
+  span.puff { position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; }
+  span.puff-ecto { background: var(--ecto); }
+  span.puff-bone { background: var(--bone); }
+  circle.puff-ecto { fill: var(--ecto); }
+  circle.puff-bone { fill: var(--bone); }
+  .frame-shake { animation: frame-shake 0.15s linear; }
   .hg-glow { animation: moon-pulse 6s ease-in-out infinite alternate; }
   .ff { animation: ff-drift var(--s) ease-in-out var(--d) infinite alternate, ff-flicker calc(var(--s) * 0.37) ease-in-out var(--d) infinite; }
   .btn.primary::after { animation: shimmer 5.5s ease-in-out 1.5s infinite; }
@@ -367,15 +379,28 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
   .meter-fill { animation: meter-fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both; }
   .js-reveal .reveal:not(.in) { opacity: 0; translate: 0 16px; }
   .reveal { transition: opacity 0.6s ease-out var(--rv, 0ms), translate 0.6s ease-out var(--rv, 0ms); }
-  @keyframes ghost-rise { from { translate: 0 125%; } to { translate: 0 0; } }
+  @keyframes g-smoke {
+    0% { translate: 0 125%; scale: 0.45 1.35; filter: blur(8px); opacity: 0.12; animation-timing-function: ease-out; }
+    22% { translate: -7% 85%; scale: 0.5 1.3; filter: blur(7.5px); opacity: 0.25; animation-timing-function: ease-in-out; }
+    48% { translate: 6% 48%; scale: 0.58 1.26; filter: blur(6px); opacity: 0.45; animation-timing-function: ease-in-out; }
+    74% { translate: -4% 18%; scale: 0.7 1.18; filter: blur(4px); opacity: 0.65; animation-timing-function: ease-out; }
+    100% { translate: 0 0; scale: 0.8 1.1; filter: blur(3px); opacity: 0.85; }
+  }
+  @keyframes g-form { from { scale: 0.8 1.1; filter: blur(3px); opacity: 0.85; } to { scale: 1; filter: blur(0); opacity: 1; } }
+  @keyframes g-scare { from { scale: 1; translate: 0 0; } to { scale: var(--lunge, 1.6); translate: var(--lunge-x, -4%) var(--lunge-y, -6%); } }
+  @keyframes g-settle {
+    0% { scale: var(--lunge, 1.6); translate: var(--lunge-x, -4%) var(--lunge-y, -6%); }
+    60% { scale: 0.95; translate: 0 1%; }
+    82% { scale: 1.03; translate: 0 0; }
+    100% { scale: 1; translate: 0 0; }
+  }
+  @keyframes puff-rise { 0% { opacity: 0; translate: 0 0; scale: 0.5; } 25% { opacity: 0.5; } 100% { opacity: 0; translate: var(--dx) var(--dy); scale: 1.9; } }
+  @keyframes frame-shake { 0%, 100% { translate: 0 0; } 25% { translate: -3px 1px; } 50% { translate: 3px -1px; } 75% { translate: -2px 0; } }
   @keyframes g-bob { from { translate: 0 0; } to { translate: 0 -3px; } }
   @keyframes g-sway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.6deg); } }
-  @keyframes g-pop { 0% { scale: 1; } 40% { scale: 1.12; } 100% { scale: 1; } }
-  @keyframes g-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -3deg; } 75% { rotate: 3deg; } }
   @keyframes bubble-in { from { opacity: 0; scale: 0.5; } to { opacity: 1; scale: 1; } }
   @keyframes del-pulse { 0%, 100% { stroke: #e0565b; } 50% { stroke: #ff3b2f; } }
   @keyframes warn-glow { 0% { opacity: 0.7; } 100% { opacity: 1; } }
-  @keyframes dust-puff { 0% { opacity: 0.9; translate: 0 0; } 100% { opacity: 0; translate: var(--dx) var(--dy); } }
   @keyframes moon-pulse { from { opacity: 0.4; scale: 0.92; } to { opacity: 0.9; scale: 1.08; } }
   @keyframes ff-drift { to { translate: var(--dx) var(--dy); } }
   @keyframes ff-flicker { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.95; } }
@@ -393,7 +418,7 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
 }
 /* Reduced motion: final states, no movement. The stamp stays visible, the edge stays a steady faint red, the ghost stands in place. No fireflies, no cast ring, no dust, no parallax (the script does not run it). */
 @media (prefers-reduced-motion: reduce) {
-  .fireflies, .cast, .dust-burst { display: none; }
+  .fireflies, .cast, .puffs { display: none; }
   .g-still .g-float, .g-still .g-body { transform: none; }
   .fog { transition: none; }
   .edge-block { opacity: 0.14; }

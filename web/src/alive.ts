@@ -58,15 +58,19 @@ export function pupilOffset(dx: number, dy: number, max = 2): { x: number; y: nu
   return { x: (dx / d) * len, y: (dy / d) * len };
 }
 
-export interface Particle { dx: number; dy: number; r: number; delay: number }
+export interface Puff { dx: number; dy: number; r: number; delay: number; dur: number; tone: 'ecto' | 'bone' }
 
-/** Dust thrown up when the ghost leaves the stone: `n` particles. Invariant: deterministic, 6 to 10 of them, all fly up and outward, none identical in direction. */
-export function dustParticles(n = 8): Particle[] {
-  const count = Math.min(10, Math.max(6, Math.round(n)));
+/**
+ * Smoke puffs that come with the ghost: `n` soft circles. Invariant: deterministic; 5 to 8 of them; all rise (dy < 0); the first is the faint wisp at delay 0 (while the ghost is still hidden), the rest start inside the smoke phase and all end before 2.2 s; both tones appear.
+ */
+export function smokePuffs(n = 7): Puff[] {
+  const count = Math.min(8, Math.max(5, Math.round(n)));
   return Array.from({ length: count }, (_, i) => {
-    const t = count === 1 ? 0.5 : i / (count - 1);
-    const side = t - 0.5;
-    return { dx: Math.round(side * 70 + (i % 2 ? 4 : -4)), dy: -(10 + ((i * 7) % 5) * 4), r: 1.2 + (i % 3) * 0.6, delay: (i % 4) * 30 };
+    const side = i === 0 ? 0 : (i % 2 ? 1 : -1) * (6 + ((i * 5) % 14));
+    return {
+      dx: side, dy: -(i === 0 ? 46 : 36 + ((i * 11) % 5) * 12), r: i === 0 ? 5 : 6 + ((i * 3) % 4) * 2,
+      delay: i === 0 ? 0 : 300 + (i - 1) * 130, dur: i === 0 ? 1100 : 900, tone: i % 2 ? 'bone' : 'ecto',
+    };
   });
 }
 

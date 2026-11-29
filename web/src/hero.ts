@@ -1,12 +1,12 @@
 import { coverBox, parseObjectPosition, pupilOffset } from './alive.ts';
-import { mountGhost } from './ghost.ts';
+import { mountGhost, type GhostHandle } from './ghost.ts';
 import { initParallax, prefersReduced } from './motion.ts';
 
 /** Size of hero.webp and hero-800.webp; the CSS places the stone, the moon and the ghost in percent of this box. */
 const HERO_W = 1344;
 const HERO_H = 756;
-/** The hero ghost shows up this long after load (ms). */
-const HERO_DELAY = 1000;
+/** The hero entrance starts this long after the picture is visible (ms). */
+const HERO_DELAY = 800;
 
 /**
  * The ghost behind the cracked tombstone, the moon glow, the fireflies and the parallax of the hero picture.
@@ -35,17 +35,24 @@ export function mountHero(onUserBoo: () => void): void {
   new ResizeObserver(place).observe(layer);
   img.addEventListener('error', place);
 
-  btn.hidden = false;
-  let byUser = false;
-  const ghost = mountGhost(anim, {
-    size: 'big', level: null, reduced: prefersReduced, delay: HERO_DELAY,
-    onBoo: () => { if (byUser) onUserBoo(); },
-  });
-  btn.addEventListener('click', () => {
-    byUser = true;
-    ghost.boo();
-    byUser = false;
-  });
+  const clip = btn.closest<HTMLElement>('.hg-clip');
+  const puffs = btn.querySelector<HTMLElement>('.hg-puffs');
+  let ghost: GhostHandle | null = null;
+  // The entrance starts once the picture is there (or has failed to load), so the scare is never played to an empty sky.
+  const start = (): void => {
+    if (ghost) return;
+    btn.hidden = false;
+    ghost = mountGhost(anim, {
+      size: 'big', level: null, reduced: prefersReduced, delay: HERO_DELAY, frame: stage,
+      ...(puffs ? { puffs } : {}),
+      // The stone's clip hides the ghost while it comes out as smoke; once it has formed the lunge must not be cut.
+      onPhase: p => { if (p !== 'hidden' && p !== 'smoke') clip?.classList.add('out'); },
+      onBoo: onUserBoo,
+    });
+  };
+  if (img.complete) start();
+  else { img.addEventListener('load', start, { once: true }); img.addEventListener('error', start, { once: true }); }
+  btn.addEventListener('click', () => ghost?.boo());
 
   // The eyes follow the pointer by at most 2 px; one update per animation frame, and only while the pointer moves.
   let raf = 0;
@@ -58,6 +65,7 @@ export function mountHero(onUserBoo: () => void): void {
     raf = requestAnimationFrame(() => {
       raf = 0;
       if (anim.classList.contains('g-off')) return;
+      if (!ghost) return;
       const r = ghost.svg.getBoundingClientRect();
       const o = pupilOffset(mx - (r.left + r.width / 2), my - (r.top + r.height * 0.42), 2);
       ghost.look(o.x, o.y);

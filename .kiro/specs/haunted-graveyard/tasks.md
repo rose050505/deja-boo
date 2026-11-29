@@ -79,3 +79,5 @@ Each batch ends with `npm test`, `npx tsc --noEmit` and `npm run web:check` gree
   Note: meter markers tested against `WARN_THRESHOLD`/`BLOCK_THRESHOLD`; chirp is `sound.boo()`, only when sound is on.
 ### [x] Task 38: K6 budget and spec
   Note: express in headless Chrome: no long tasks on render or scroll (PerformanceObserver `longtask`, empty list); no sideways overflow at 375. REQ-12 I2 and REQ-13 amended, REQ-14 added.
+### [x] Task 39: K7 smoke and scare entrance (REQ-14)
+  Note: `ENTRANCE` timings in `ghost.ts` feed `--t-*` CSS properties; `schedule`/`introPlan`/`replayPlan` are pure and tested; SVG turbulence left out (blur only, removed after the form phase); sky padding raised to 72 px and extents to the 1.6x peak; checked frame by frame in headless Chrome at 1440x900 (hero), not yet at 375.

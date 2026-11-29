@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync, existsSync } from 'node:fs';
-import { BIG_GHOST_GAP, BIG_GHOST_H, BIG_GHOST_RISE, BIG_GHOST_W, CRACKED_STONE, GHOST_HEM_Y, GHOST_TOP_Y, GHOST_VB_H, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_GAP, SMALL_GHOST_H, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
+import { BIG_GHOST_GAP, BIG_GHOST_H, BIG_GHOST_PEAK_LEFT, BIG_GHOST_PEAK_RISE, BIG_GHOST_RISE, BIG_GHOST_W, CRACKED_STONE, GHOST_HEM_Y, GHOST_TOP_Y, GHOST_VB_H, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_GAP, SMALL_GHOST_H, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
 import { ghostOpacity } from './summon.ts';
 import { GHOST_RISE, layoutStones } from './layout.ts';
 import { centerInView } from './first-screen.ts';
@@ -39,9 +39,9 @@ describe('ghost (inline ghost.svg)', () => {
       const box = { x, y, w, h: Math.round(w * 1.3) };
       const e = bigGhostExtent(box);
       const cx = x + w / 2;
-      expect(e.top).toBe(y - BIG_GHOST_RISE);
+      expect(e.top).toBe(y - BIG_GHOST_PEAK_RISE);
       expect(e.bottom).toBe(y + box.h);
-      expect(e.left).toBeLessThanOrEqual(cx - BIG_GHOST_W / 2);
+      expect(e.left).toBeLessThanOrEqual(cx - BIG_GHOST_PEAK_LEFT);
       expect(e.right).toBeGreaterThanOrEqual(cx + BIG_GHOST_W / 2 + PCT_GAP + PCT_W);
       expect(e.left).toBeLessThanOrEqual(x);
       expect(e.right).toBeGreaterThanOrEqual(x + w);
@@ -51,19 +51,30 @@ describe('ghost (inline ghost.svg)', () => {
     const box = { x: 1200, y: 400, w: 52, h: 68 };
     const e = bigGhostExtent(box);
     for (const [cw, ch, lw] of [[1280 - 48, Math.round(720 * 0.62), 150], [375 - 48, Math.round(812 * 0.62), 68], [1440 - 48, 450, 150]] as const) {
-      const { left, top } = centerInView({ ...e, top: 48 + e.top, bottom: 48 + e.bottom }, cw, ch, lw);
+      const { left, top } = centerInView({ ...e, top: 72 + e.top, bottom: 72 + e.bottom }, cw, ch, lw);
       expect(e.right - e.left).toBeLessThanOrEqual(cw - lw);
       expect(e.bottom - e.top).toBeLessThanOrEqual(ch);
       expect(e.left - left).toBeGreaterThanOrEqual(0);
       expect(e.right - left).toBeLessThanOrEqual(cw - lw);
-      expect(48 + e.top - top).toBeGreaterThanOrEqual(0);
-      expect(48 + e.bottom - top).toBeLessThanOrEqual(ch);
+      expect(72 + e.top - top).toBeGreaterThanOrEqual(0);
+      expect(72 + e.bottom - top).toBeLessThanOrEqual(ch);
     }
   });
   it('the layout leaves room above the first row for the whole ghost', () => {
     expect(GHOST_RISE).toBeGreaterThanOrEqual(BIG_GHOST_RISE);
     const l = layoutStones([{ id: 'a', path: 'a.ts', buriedAt: '2020-01-01T00:00:00Z', causeOfDeath: 'x', lines: ['a'] }]);
     expect(Math.min(...l.stones.map(s => s.y))).toBeGreaterThanOrEqual(BIG_GHOST_RISE);
+  });
+  it('the sky above the first row holds the 1.6x peak of the lunge (the scroll area never cuts it)', () => {
+    expect(view).toMatch(/const SKY = 72;/);
+    expect(css).toMatch(/\.gy-inner \{[^}]*padding-top: 72px/);
+    expect(72 + GHOST_RISE).toBeGreaterThanOrEqual(BIG_GHOST_PEAK_RISE);
+    // Measured: hem 2 px above the stone, box 120 px tall, scaled 1.6x about 60% of its height, lifted 6%.
+    const top = -(BIG_GHOST_GAP + (98 * BIG_GHOST_H) / 112);
+    const origin = top + 0.6 * BIG_GHOST_H;
+    const peakTop = origin + (top - origin) * 1.6 - 0.06 * BIG_GHOST_H * 1.6;
+    expect(-peakTop).toBeLessThanOrEqual(BIG_GHOST_PEAK_RISE);
+    expect(BIG_GHOST_W / 2 * 1.6 + 0.04 * BIG_GHOST_W).toBeLessThanOrEqual(BIG_GHOST_PEAK_LEFT);
   });
   it('the view mounts the inline svg (no image, no glyph fallback); the raster ghost and GHOST_PATH are gone', () => {
     expect(view).toMatch(/mountGhost\(anim,/);
