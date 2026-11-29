@@ -1,0 +1,61 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Same private oracle here; switch it to the shared function.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The flake is fixed and committed as a6d2336. I did not push. `npm test` passed three times (800 tests each), and `npx tsc --noEmit`, `npm run build` and `npm run web:build` pass.
+
+**Cause:** the test compared `makeExcerpt` against its own `s.replace(/\s+/g,' ').trim()`. `makeExcerpt` goes through `sanitizeText`, which removes format characters (`\p{Cf}`), so the two disagreed on U+2060 whenever it appeared in the random input. U+FEFF was a second bug in the code. `\s` matches it, so it became a space (`"a\uFEFFb"` gave `"a b"`), while the spec says format characters are removed. `makeExcerpt("⁠")` already returned the empty result; the mismatch was in the test's expected value. I didn't have the fast-check seed or path from run 8b2a19f, so I reproduced the disagreement with fixed examples instead.
+
+**Fix:**
+- **Rule:** invisible format characters are removed, never folded to a space. `sanitizeText` now strips `\p{Cf}` before it collapses whitespace.
+- **Shared definition:** a new exported `excerptSource(body)` is `sanitizeText(cleanBody(body ?? ''))`. `makeExcerpt` and the tests all use it. `src/obituary/run.test.ts` had the same private `\s` oracle, so I switched it too.
+- **Example tests:** each of 14 invisible characters is tested alone, at the start, at the end, between words, and mixed with spaces and newlines. A body that is empty after cleaning gives `{excerpt:'', truncated:false}`, and `hasObituaryText` is then false, which matches the "history gives no reason" behaviour.
+- **Property:** a third body generator mixes those characters, spaces and newlines into random strings.
+- **High numRuns:** with `numRuns` at 20,000 via a temporary config (since removed), the obituary tests passed. The committed `numRuns` is unchanged. `run.test.ts` sets its own `numRuns: 60`, so the 20,000 setting didn't apply to it.
+- **Other cleaners:** the hook, CLI, MCP and web obituary rendering all call `sanitizeText` or `quoteSafe`, so they pick up the fix with no code change. The only visible difference is that U+FEFF no longer leaves a space.
+- **Spec note:** task 9 under "Post-review fixes" in `.kiro/specs/obituary/tasks.md` gives the cause in one line.
+
+I left two untracked files out of the commit: `docs/kiro-runs/r26_excerpt_flake.log` and `r26_excerpt_flake_prompt.md`.

@@ -1,0 +1,11 @@
+Reviewer: a flaky property test blocked one Pages deploy today. Run 8b2a19f failed in `npm test` at `src/core/obituary.test.ts:32`, the `makeExcerpt` property ("the folded body's start, at most 400 characters, never splits a pair, truncated only when long"). fast-check shrank the failing input to the single character U+2060 (WORD JOINER, invisible). The next deploys passed only because the random inputs differed. You also saw this test fail once during r20.
+
+The likely cause is that the whitespace or invisible-character folding in `makeExcerpt` and the oracle in the test disagree on characters like U+2060.
+
+1. Reproduce it with a fixed example: `makeExcerpt("⁠")`, plus the same seed or path if fast-check printed one.
+2. Decide the intended rule from the obituary spec and the quote-safety steering. Is an invisible format character (U+200B–U+200D, U+2060–U+2064, U+FEFF, U+00AD, and bidi controls if the cleaner already strips them) removed, folded to a space, or kept? Make `makeExcerpt` and the test use one shared definition: the same cleaning function or regex exported from one place. Do not let the test re-implement its own folding.
+3. Add example tests for these characters alone, at the start, at the end, and between words, and for a body that becomes empty after cleaning. What does the excerpt return then? Follow the existing "history gives no reason" behaviour.
+4. Strengthen the property: generate strings that include those characters on purpose (`fc.constantFrom` mixed into the string arbitrary). Run the obituary tests with a high `numRuns` locally (for example 20,000) to make sure the property holds, then keep the committed `numRuns` as it was.
+5. Check the other places that clean quoted text (the hook, CLI and web obituary rendering). They must stay consistent with the shared definition, with no change in what users see except for the invisible characters.
+
+Done means: the flake is fixed with the reason stated in one line in the commit message and in the obituary spec tasks (one-line note). `npm test` (run it three times), `npx tsc --noEmit`, `npm run build` and `npm run web:build` pass. Commit with a message ending in "(Kiro CLI)". Don't push, and don't use `git stash`. Report the cause and the fix in a few lines.

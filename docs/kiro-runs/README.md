@@ -67,6 +67,7 @@ This folder keeps the console output of those runs, together with the reviewer p
 | `r23_label_column.log` | `r23_label_column_prompt.md` | Stones showed through the sticky row-label column; made it opaque with a narrow fade |
 | `r24_alive.log`, `r24_alive_resume.log` | `r24_alive_prompt.md` | The owner wanted a minimal, trying-to-be-scary ghost, animation and a game feel: one animated SVG ghost (idle, BOO, block, warn) behind the hero stone and rising from haunted stones, reveal on scroll, count-up, fireflies, moon glow, parallax, a summon spell, dust, a similarity meter from the matcher config, an item-card tooltip; resumed once after a network drop |
 | `r25_smoke_scare.log` | `r25_smoke_scare_prompt.md` | The owner wanted the ghost to hide, slip out like smoke, then grow and scare: one entrance sequence (hidden, smoke, form, scare at 1.6×, settle) for the hero and the big graveyard ghost, smoke puffs, a short frame shake |
+| `r26_excerpt_flake.log` | `r26_excerpt_flake_prompt.md` | A Pages deploy failed on a flaky `makeExcerpt` property (input U+2060): the test used its own whitespace rule; one shared `excerptSource`, format characters removed (U+FEFF no longer becomes a space), 14 invisible characters tested |
 
 ## Rehearsals: Kiro as the test subject
 

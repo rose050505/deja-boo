@@ -2,6 +2,8 @@
 
 **Your codebase remembers what it buried.**
 
+> "It remembers why code got deleted and won't let an agent quietly write it back." (Dmitriy Topka, author of Tombstone, from a Kiroween test swap in [issue #1](https://github.com/rose050505/deja-boo/issues/1))
+
 ![On the live page, "Paste what Kiro wrote" raises a ghost from the real 2020 requests Revert: BLOCKED, with the commit and the reason quoted from PR #5353](docs/media/demo.gif)
 
 **For judges, in 3 minutes:** ① the 2:54 demo video below ② on the live page, press **Paste what Kiro wrote** ③ on any repository with some history: `npx -y github:rose050505/deja-boo index`, then `npx -y github:rose050505/deja-boo check <file>` (Node 24+, about 15 s for 3,400 commits). You can also open the `.deja-boo/graveyard.json` it writes on the live page.
@@ -15,7 +17,7 @@ AI coding agents don't read git history. Ask one to "add caching" and it may hap
 **🎥 Demo video (2:54): https://youtu.be/E0bHgE6uA8I** (Kiro CLI with and without the guard on real psf/requests history)
 
 ## Status
-All four specs are implemented, with 798 unit and property tests.
+All four specs are implemented, with 800 unit and property tests.
 - ✅ **Graveyard miner** (`deja-boo index`): spec [`graveyard-miner`](.kiro/specs/graveyard-miner/). Indexes express (5,701 commits) in 12 s.
 - ✅ **Revenant watch**: `deja-boo check`, the Kiro guard hooks (`PreToolUse` write + `Stop` diff) and the MCP server. Spec [`revenant-watch`](.kiro/specs/revenant-watch/).
 - ✅ **Haunted graveyard** web app, deployed to GitHub Pages. Spec [`haunted-graveyard`](.kiro/specs/haunted-graveyard/).
