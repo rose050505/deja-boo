@@ -1,0 +1,52 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now edits.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The headline cards now match the README line, and I committed the change as 95058b8 (not pushed). `npm test` passed twice at 879 tests in 63 files each time, and `npx tsc --noEmit`, `npm run build` and `npm run web:build` all pass.
+
+- **Constants:** `CONFIRMED_REAL` is 24. I added `CONFIRMED_REAL_VIA_REVERT = 8`, with a comment pointing to `research/labels/` and the event-labels script, and updated the source comment.
+- **Stats:** `build-data.ts` now writes `revivalsViaRevertAllTombstones` the same way as `revivalsAllTombstones`. I regenerated `stats.json` from `../probe/repos/` with no network. It shows 10 via Revert across all tombstones and 9 among the listed ones. Only `stats.json` changed, so the graveyard JSON is identical.
+- **Cards:**
+  - The second card reads "comebacks found; 24 confirmed real by an AI reviewer (labels)".
+  - The third card reads "comebacks via Revert, 8 real (labels)", with 10 as the count. It links to the labels instead of the README.
+  - The "How we counted" footnote now says the count comes from AI reviewers and includes the 8 via Revert.
+- **Test:** "match the README Why-it-matters line" now checks `${comebacks} comebacks, ${CONFIRMED_REAL} confirmed real`, `${CONFIRMED_REAL_VIA_REVERT} of the ${viaRevert} via Revert are real`, and the commits count.
+- **Other copy:** `index.html` had no "all real" text. I updated the F2 line in `.kiro/specs/haunted-graveyard/requirements.md` to the new numbers. I left the old "Via Revert (all real) | 7" row in `graveyard-miner/tasks.md` alone, because it records an earlier measurement.
+
+Three changes go beyond what you listed:
+- `headlineNumbers().viaRevert` now reads the all-tombstones count and is null when `stats.json` lacks it. `countTargets` falls back to the listed count in that case.
+- `alive.ts` and `alive.test.ts` got a matching one-line change.
+- `Headline` has a new field, `confirmedRealViaRevert`.
+
+`README.md` has uncommitted changes that were already there when I started. The README test reads that working-tree copy, and I did not stage or commit it. `research/agent-experiments.md` and `docs/kiro-runs/r29_numbers.log` are also untracked and untouched.

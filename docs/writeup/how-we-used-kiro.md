@@ -1,6 +1,6 @@
 # How we used Kiro
 
-## Kiro surfaces: IDE, CLI, Web, Crew
+## Kiro surfaces: CLI (headless) and IDE (reading); Web and Crew not used
 
 **Kiro CLI 3.5.0 (v3 engine), headless, for all generation and implementation.** Every spec was generated and every task batch was executed with:
 
@@ -8,15 +8,15 @@
 kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools "<prompt>"
 ```
 
-- In total there were 44 headless runs (4 of them `--resume` continuations): the 4 specs (graveyard-miner, revenant-watch, haunted-graveyard, obituary), the Power, the custom agent, two web fixes found while recording the video, a design change from the video review that was later reverted, four rounds of fixes from independent functional reviews (real use on click/black/koa, hand-labelled accuracy), and a final round after comparing our page with other entries and a tester's feedback (the real requests case as the demo, a first screen for judges, the moment it blocks, opening your own graveyard on the page, `index` listing your comebacks), and seven runs for the look and feel: our AI-generated artwork on the page (the hero picture as a visible stage, a cute ghost, sprite tombstones, the horizon) and a design pass over the whole page (panel surfaces instead of outlined boxes, a centred column, a segmented repo picker, quieter row labels), and two runs that brought the page alive (an animated SVG ghost that slips out of its stone like smoke and lunges with a BOO!, reveal and count-up, fireflies, a summon spell, a similarity meter). One more run fixed a flaky property test that had blocked a deploy (an invisible U+2060 in a random input; the test had its own whitespace rule). Plus 4 rehearsal runs and 7 recorded takes for the demo video. Each batch had to end with `npm test` and `tsc --noEmit` green before the next one started. Test counts went 45 → 130 → 175 → 177 → 220 → 224 → 256 → 284 → 297 → 331 → 339 → 341 → 343 → 346 → 410 → 438 → 536 → 563 → 583 → 617 → 619 → 630 → 655 → 674 → 690 → 694 → 727 → 733 → 764 → 789 → 798 → 800.
-- One run was killed mid-task. `kiro-cli chat --resume` continued the same conversation and finished it cleanly.
+- In total there were 47 headless runs (4 of them `--resume` continuations): the 4 specs (graveyard-miner, revenant-watch, haunted-graveyard, obituary), the Power, the custom agent, two web fixes found while recording the video, a design change from the video review that was later reverted, four rounds of fixes from independent functional reviews (real use on click/black/koa, accuracy labelled one by one by the AI reviewer), and a final round after comparing our page with other entries and a tester's feedback (the real requests case as the demo, a first screen for judges, the moment it blocks, opening your own graveyard on the page, `index` listing your comebacks), and seven runs for the look and feel: our AI-generated artwork on the page (the hero picture as a visible stage, the ghost, sprite tombstones, the horizon) and a design pass over the whole page (panel surfaces instead of outlined boxes, a centred column, a segmented repo picker, quieter row labels), and two runs that brought the page alive (an animated SVG ghost that slips out of its stone like smoke and lunges with a BOO!, reveal and count-up, fireflies, a summon spell, a similarity meter). One more run fixed a flaky property test that had blocked a deploy (an invisible U+2060 in a random input; the test had its own whitespace rule). Three last runs came from an independent pre-submission review: diff-parser blocks that were dropped (then a full re-mine of the 6 repos), guard paths that passed silently, `deja-boo try`, and web fixes. Plus 4 rehearsal runs and 7 recorded takes for the demo video. Each batch had to end with `npm test` and `tsc --noEmit` green before the next one started. Test counts went 45 → 130 → 175 → 177 → 220 → 224 → 256 → 284 → 297 → 331 → 339 → 341 → 343 → 346 → 410 → 438 → 536 → 563 → 583 → 617 → 619 → 630 → 655 → 674 → 690 → 694 → 727 → 733 → 764 → 789 → 798 → 800 → 849 → 879.
+- Four runs stopped mid-task (twice killed with the host session, once by a rate limit, once by a network drop). `kiro-cli chat --resume` continued the same conversation and finished each one.
 - The logs of every run, with the reviewer prompts where a run was started from one, are in [`docs/kiro-runs/`](https://github.com/rose050505/deja-boo/tree/main/docs/kiro-runs).
 
 **Kiro CLI as the demo stage.** We also used headless Kiro *as the test subject*: real-repository rehearsals with and without our hooks. That is how we found that the agent edits files through shell commands, which bypasses write hooks.
 
 **Kiro IDE 1.5.** We used it to read specs and steering. The IDE extracts correctness properties from EARS requirements and generates property tests for them. The CLI does not, so we wrote down the property tests we wanted in the `testing` steering doc and asked for them in each spec.
 
-**Human in the loop.** Kiro wrote all product code. A second AI (Claude Code) acted only as a reviewer: it read each spec, ran rehearsals and measurements on real repositories, and sent review comments back to Kiro as prompts.
+**Human in the loop.** Kiro wrote the product code (the few exceptions are listed in the README). A second AI (Claude Code) acted as a reviewer: it read each spec, ran rehearsals and measurements on real repositories, and sent review comments back to Kiro as prompts.
 
 ## Spec-driven development
 
@@ -32,7 +32,7 @@ kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools "<prompt
   3. A one-line real revert slipped under the +0.1 margin.
   4. Kiro edited through the shell.
 
-**`haunted-graveyard`: the web app.** 9 tasks, from the data script to the Pages workflow.
+**`haunted-graveyard`: the web app.** It started with 9 tasks, from the data script to the Pages workflow, and grew to 40 tasks in batches A–K as reviews and the owner asked for more.
 
 **`obituary`: the reason behind a death.** Written after a functional review measured that 56–80% of tombstones carry no reason (by repo) and that the demo's 2020 revert explains itself only in its pull request (#5353). 9 EARS requirements → 15 tasks in 5 batches, including a measured change to one shared Revert predicate, an injected GitHub fetcher so tests never touch the network, and a real-history acceptance test: the Stop block on the requests scene must quote PR #5353.
 

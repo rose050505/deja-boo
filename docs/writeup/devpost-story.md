@@ -7,14 +7,15 @@ AI coding agents rarely go looking for it. We tested this on real history:
 - We asked Kiro to *"simplify HTTPAdapter.send(): drop the hand-rolled chunked upload loop and let urllib3 do chunked encoding"* (the exact prompt).
 - Kiro rewrote exactly the code requests had **reverted in 2020**, and reported success. It didn't check the history first.
 
-We also measured how common this is, and checked our own numbers by hand:
-- In 6 popular repositories (axios, httpie, express, flask, got, requests; **19,908 commits**), deleted code came back more than a week after its death **26 times** (one count per commit).
-- Each one was checked in git, one by one: **20 are real**, including all 7 that came back through a Revert. The hand labels are in [`research/labels/`](https://github.com/rose050505/deja-boo/tree/main/research/labels).
-- An earlier version of our miner reported 50; a hand check found only 20 real, mostly because reformats and moves looked like deaths. We fixed the miner, not the claim.
+We also measured how common this is, and checked our own numbers one by one:
+- In 6 popular repositories (axios, httpie, express, flask, got, requests; **19,908 commits**), deleted code came back more than a week after its death **36 times** (one count per commit).
+- Each one was opened in git, one by one, by an AI reviewer (Claude Code), not judged by a script; 3 were labelled by a second, separate AI reviewer after we re-measured. No human labelled them. **24 are real**, including 8 of the 10 that came back through a Revert. The labels and notes are in [`research/labels/`](https://github.com/rose050505/deja-boo/tree/main/research/labels).
+- An earlier version of our miner reported 50; the AI reviewer's check found only 20 real, mostly because reformats and moves looked like deaths. We fixed the miner, not the claim. A later review found the diff parser dropping blocks; we fixed it and re-measured everything (7,575 tombstones, before/after in `research/results/remine-1129.md`).
 
 Both directions matter:
 - Sometimes the dead should stay dead.
-- Sometimes the reason they died is gone. requests re-landed that same change in 2023, after review, when it needed full urllib3 2.0 support (#6226).
+- Sometimes the reason they died is gone. requests re-landed that same change in 2023, after review, when it needed full urllib3 2.0 support (#6226). Yet #4965, the bug the 2020 revert named, is still open (checked 2026-11-29). The guard doesn't forbid; it makes the agent check first.
+- An instruction alone isn't enough: with a steering doc telling Kiro to check history (no guard), Kiro found the 2020 revert both times, saw no reason in the commit message, and re-landed the change anyway ([`research/agent-experiments.md`](https://github.com/rose050505/deja-boo/blob/main/research/agent-experiments.md)). With a vague prompt it didn't touch that code at all, so our demo prompt does ask for the change, as an issue might.
 
 You can only make that call if someone shows you the tombstone.
 
@@ -47,12 +48,12 @@ Déjà Boo ships as a **Kiro Power**: an MCP server, the skill *check-before-res
 
 ## How we built it
 
-Everything was built with Kiro, spec by spec: 4 specs, 6 steering docs, 4 hooks, an MCP server, a Power and a custom agent. Details are in "How we used Kiro" below, and the logs of all 44 headless Kiro runs are in [`docs/kiro-runs/`](https://github.com/rose050505/deja-boo/tree/main/docs/kiro-runs).
+Everything was built with Kiro, spec by spec: 4 specs, 6 steering docs, 4 hooks, an MCP server, a Power and a custom agent. Details are in "How we used Kiro" below, and the logs of all 47 headless Kiro runs are in [`docs/kiro-runs/`](https://github.com/rose050505/deja-boo/tree/main/docs/kiro-runs).
 
 - **Stack.** TypeScript (strict, ESM). There is no git library: we stream `git log -p --reverse --topo-order` from the git binary.
 - **One matcher everywhere.** `src/core` (normalize, tokenize, winnow, windowed Jaccard) is browser-safe. The CLI, both hooks, the MCP server and the web app share the same matcher.
-- **800 tests** with Vitest and fast-check, many of them properties.
-- **Look.** The page is CSS and SVG, plus AI-generated images that the team made with Google Gemini in one consistent game-art style: the moonlit hero, five tombstone designs (a cracked, red-glowing one for every Revert) and the horizon behind the graveyard. The ghost is a hand-drawn SVG of a deleted code page that tries to look scary. It hides in the stone, slips out like smoke, takes shape, then lunges at you with a BOO! before it settles, floating and blinking., and on a block its struck-out line pulses red. Summon casts a short spell, and a meter shows the similarity against the real warn and block thresholds. The originals and prompts are in [`docs/art/`](https://github.com/rose050505/deja-boo/tree/main/docs/art). Every effect marks a real state. The blood-red edge and the BLOCKED stamp appear only on a block, and the ghost's opacity is the similarity.
+- **879 tests** with Vitest and fast-check, many of them properties.
+- **Look.** The page is CSS and SVG, plus AI-generated images that the team made with Google Gemini in one consistent game-art style: the moonlit hero, five tombstone designs (a cracked, red-glowing one for every Revert) and the horizon behind the graveyard. The ghost is an SVG of a deleted code page that tries to look scary, written as code by the reviewer (Claude Code, an AI) to the owner's direction, not by an image model. It hides in the stone, slips out like smoke, takes shape, then lunges at you with a BOO! before it settles, floating and blinking, and on a block its struck-out line pulses red. Summon casts a short spell, and a meter shows the similarity against the real warn and block thresholds. The originals and prompts are in [`docs/art/`](https://github.com/rose050505/deja-boo/tree/main/docs/art). Every effect marks a real state. The blood-red edge and the BLOCKED stamp appear only on a block, and the ghost's opacity is the similarity.
 - **Measured thresholds.** Our steering forbids guessing thresholds. We evaluated on 6 real graveyards ([`research/matching-eval.md`](https://github.com/rose050505/deja-boo/blob/main/research/matching-eval.md)):
 
 | Case (synthetic mutations of real tombstones; see `research/matching-eval.md` for each sample) | First version | Shipped |
@@ -90,7 +91,7 @@ Spec-driven development paid off most where we had *evidence*. Every review roun
 
 ## How we used Kiro
 
-### Kiro surfaces: IDE, CLI, Web, Crew
+### Kiro surfaces: CLI (headless) and IDE (reading); Web and Crew not used
 
 **Kiro CLI 3.5.0 (v3 engine), headless, for all generation and implementation.** Every spec was generated and every task batch was executed with:
 
@@ -98,15 +99,15 @@ Spec-driven development paid off most where we had *evidence*. Every review roun
 kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools "<prompt>"
 ```
 
-- In total there were 44 headless runs (4 of them `--resume` continuations): the 4 specs (graveyard-miner, revenant-watch, haunted-graveyard, obituary), the Power, the custom agent, two web fixes found while recording the video, a design change from the video review that was later reverted, four rounds of fixes from independent functional reviews (real use on click/black/koa, hand-labelled accuracy), and a final round after comparing our page with other entries and a tester's feedback (the real requests case as the demo, a first screen for judges, the moment it blocks, opening your own graveyard on the page, `index` listing your comebacks), and seven runs for the look and feel: our AI-generated artwork on the page (the hero picture as a visible stage, a cute ghost, sprite tombstones, the horizon) and a design pass over the whole page (panel surfaces instead of outlined boxes, a centred column, a segmented repo picker, quieter row labels), and two runs that brought the page alive (an animated SVG ghost that slips out of its stone like smoke and lunges with a BOO!, reveal and count-up, fireflies, a summon spell, a similarity meter). One more run fixed a flaky property test that had blocked a deploy (an invisible U+2060 in a random input; the test had its own whitespace rule). Plus 4 rehearsal runs and 7 recorded takes for the demo video. Each batch had to end with `npm test` and `tsc --noEmit` green before the next one started. Test counts went 45 → 130 → 175 → 177 → 220 → 224 → 256 → 284 → 297 → 331 → 339 → 341 → 343 → 346 → 410 → 438 → 536 → 563 → 583 → 617 → 619 → 630 → 655 → 674 → 690 → 694 → 727 → 733 → 764 → 789 → 798 → 800.
-- One run was killed mid-task. `kiro-cli chat --resume` continued the same conversation and finished it cleanly.
+- In total there were 47 headless runs (4 of them `--resume` continuations): the 4 specs (graveyard-miner, revenant-watch, haunted-graveyard, obituary), the Power, the custom agent, two web fixes found while recording the video, a design change from the video review that was later reverted, four rounds of fixes from independent functional reviews (real use on click/black/koa, accuracy labelled one by one by the AI reviewer), and a final round after comparing our page with other entries and a tester's feedback (the real requests case as the demo, a first screen for judges, the moment it blocks, opening your own graveyard on the page, `index` listing your comebacks), and seven runs for the look and feel: our AI-generated artwork on the page (the hero picture as a visible stage, the ghost, sprite tombstones, the horizon) and a design pass over the whole page (panel surfaces instead of outlined boxes, a centred column, a segmented repo picker, quieter row labels), and two runs that brought the page alive (an animated SVG ghost that slips out of its stone like smoke and lunges with a BOO!, reveal and count-up, fireflies, a summon spell, a similarity meter). One more run fixed a flaky property test that had blocked a deploy (an invisible U+2060 in a random input; the test had its own whitespace rule). Three last runs came from an independent pre-submission review: diff-parser blocks that were dropped (then a full re-mine of the 6 repos), guard paths that passed silently, `deja-boo try`, and web fixes. Plus 4 rehearsal runs and 7 recorded takes for the demo video. Each batch had to end with `npm test` and `tsc --noEmit` green before the next one started. Test counts went 45 → 130 → 175 → 177 → 220 → 224 → 256 → 284 → 297 → 331 → 339 → 341 → 343 → 346 → 410 → 438 → 536 → 563 → 583 → 617 → 619 → 630 → 655 → 674 → 690 → 694 → 727 → 733 → 764 → 789 → 798 → 800 → 849 → 879.
+- Four runs stopped mid-task (twice killed with the host session, once by a rate limit, once by a network drop). `kiro-cli chat --resume` continued the same conversation and finished each one.
 - The logs of every run, with the reviewer prompts where a run was started from one, are in [`docs/kiro-runs/`](https://github.com/rose050505/deja-boo/tree/main/docs/kiro-runs).
 
 **Kiro CLI as the demo stage.** We also used headless Kiro *as the test subject*: real-repository rehearsals with and without our hooks. That is how we found that the agent edits files through shell commands, which bypasses write hooks.
 
 **Kiro IDE 1.5.** We used it to read specs and steering. The IDE extracts correctness properties from EARS requirements and generates property tests for them. The CLI does not, so we wrote down the property tests we wanted in the `testing` steering doc and asked for them in each spec.
 
-**Human in the loop.** Kiro wrote all product code. A second AI (Claude Code) acted only as a reviewer: it read each spec, ran rehearsals and measurements on real repositories, and sent review comments back to Kiro as prompts.
+**Human in the loop.** Kiro wrote the product code (the few exceptions are listed in the README). A second AI (Claude Code) acted as a reviewer: it read each spec, ran rehearsals and measurements on real repositories, and sent review comments back to Kiro as prompts.
 
 ### Spec-driven development
 
@@ -122,7 +123,7 @@ kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools "<prompt
   3. A one-line real revert slipped under the +0.1 margin.
   4. Kiro edited through the shell.
 
-**`haunted-graveyard`: the web app.** 9 tasks, from the data script to the Pages workflow.
+**`haunted-graveyard`: the web app.** It started with 9 tasks, from the data script to the Pages workflow, and grew to 40 tasks in batches A–K as reviews and the owner asked for more.
 
 **`obituary`: the reason behind a death.** Written after a functional review measured that 56–80% of tombstones carry no reason (by repo) and that the demo's 2020 revert explains itself only in its pull request (#5353). 9 EARS requirements → 15 tasks in 5 batches, including a measured change to one shared Revert predicate, an injected GitHub fetcher so tests never touch the network, and a real-history acceptance test: the Stop block on the requests scene must quote PR #5353.
 

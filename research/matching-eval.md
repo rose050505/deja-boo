@@ -1,5 +1,7 @@
 # Matching evaluation: can `check` catch rewritten dead code?
 
+> **Update 2026-11-29.** An independent pre-submission review found that the diff parser dropped later deletion blocks of a hunk and whole-file deletions. Both are fixed (Kiro run r27), and the 6 repos were re-mined at the same heads: 7,575 tombstones instead of 5,146, and 36 comebacks instead of 26, of which 24 are real, 3 ambiguous and 9 false. 8 of the 10 via Revert are real. The labels come from AI reviewers (Claude Code; the 9 new events from a second, separate AI reviewer), not from people. The numbers in the sections below are as measured at the time, with the miner of that time. The before/after table and the re-run of the scripts that read the graveyards are in [`results/remine-1129.md`](results/remine-1129.md), and the agent experiments are in [`agent-experiments.md`](agent-experiments.md).
+
 Measured 2026-11-23 by the reviewer (Claude Code) on the graveyards that `deja-boo index` built for 6 public repos (axios, httpie/cli, express, flask, got, requests; 19,908 commits; default skip list + `*.pem`, vendored `packages/`, `docs/*.html`; 7,094 tombstones; the miner has changed since, see section 6). The scripts live in the reviewer's workspace. They import `dist/core` from this repo unchanged, so method A is exactly what ships today. Seeds are fixed, so a re-run gives the same numbers.
 
 `steering/evidence-first.md` says thresholds must come from numbers in `research/`. These are those numbers.

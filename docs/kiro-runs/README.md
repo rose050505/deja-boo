@@ -1,10 +1,12 @@
 # Kiro CLI run logs
 
-Every product change in this repository was made by Kiro CLI 3.5.0 (v3 engine) running headless:
+Every product change in this repository was made by Kiro CLI 3.5.0 (v3 engine) running headless, except as noted below:
 
 ```
 kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools "<prompt>"
 ```
+
+`cc:` commits are the reviewer's (Claude Code): docs, media, labels and run logs, with messages in Korean. Exceptions to "all product code by Kiro" are listed in the README (467aacd, 2141fd9, the art files inside 53d7267 and 46a0849). The home path is masked in `video-takes/`.
 
 This folder keeps the console output of those runs, together with the reviewer prompts that started them.
 - `*.md` files are prompts written by the reviewer (Claude Code).
@@ -68,6 +70,10 @@ This folder keeps the console output of those runs, together with the reviewer p
 | `r24_alive.log`, `r24_alive_resume.log` | `r24_alive_prompt.md` | The owner wanted a minimal, trying-to-be-scary ghost, animation and a game feel: one animated SVG ghost (idle, BOO, block, warn) behind the hero stone and rising from haunted stones, reveal on scroll, count-up, fireflies, moon glow, parallax, a summon spell, dust, a similarity meter from the matcher config, an item-card tooltip; resumed once after a network drop |
 | `r25_smoke_scare.log` | `r25_smoke_scare_prompt.md` | The owner wanted the ghost to hide, slip out like smoke, then grow and scare: one entrance sequence (hidden, smoke, form, scare at 1.6×, settle) for the hero and the big graveyard ghost, smoke puffs, a short frame shake |
 | `r26_excerpt_flake.log` | `r26_excerpt_flake_prompt.md` | A Pages deploy failed on a flaky `makeExcerpt` property (input U+2060): the test used its own whitespace rule; one shared `excerptSource`, format characters removed (U+FEFF no longer becomes a space), 14 invisible characters tested |
+| `r27_core_fixes.log` | `r27_core_fixes_prompt.md` | From the independent pre-submission review: miner diff parser fixes (later blocks of a hunk, whole-file deletions, `-- ` lines, quoted paths; demo stone id kept), silent guard paths (shallow clones, subfolders, corrupt graveyard, Power hook local-first, MCP reload, git errors), `deja-boo try`, and a full re-mine of the 6 research repos (`research/results/remine-1129.md`) |
+| `r28_web_fixes.log` | `r28_web_fixes_prompt.md` | Web fixes from the same review: cropped hero (no Gemini corner mark), 375 px result screen, headline wording, the #4965 demo note, `try` in the judges strip, warn reason, wording, mobile ghost, font preload, skip link and roving tabindex |
+| `r29_numbers.log` | `r29_numbers_prompt.md` | Headline cards after the second AI reviewer's labels: 24 real, 10 via Revert (8 real); `revivalsViaRevertAllTombstones` |
+| `experiments/E1a.log` … `E3.log` | (script in the reviewer's workspace, described in `research/agent-experiments.md`) | Experiments for the review's questions: instruction only (no guard) ×2, vague prompt with and without the guard |
 
 ## Rehearsals: Kiro as the test subject
 
