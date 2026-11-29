@@ -42,7 +42,10 @@ describe('dogfood files (REQ-7)', () => {
     expect(json('power/mcp.json')).toMatchObject({ mcpServers: { 'deja-boo': { type: 'stdio', command: 'npx', args: ['-y', 'github:rose050505/deja-boo', 'mcp'] } } });
     const guard = json('power/hooks/deja-boo-guard.json') as { hooks: { trigger: string; action: { command: string } }[] };
     expect(guard.hooks.map(h => h.trigger)).toEqual(['PreToolUse', 'Stop']);
-    for (const h of guard.hooks) expect(h.action.command).toBe('npx -y github:rose050505/deja-boo hook');
+    for (const h of guard.hooks) {
+      expect(h.action.command).toContain('npx -y github:rose050505/deja-boo hook');
+      expect(h.action.command).toContain('exec "$bin" hook'); // a local install first, npx only as the fallback
+    }
     expect(readFileSync(root + 'power/skills/check-before-resurrecting/SKILL.md', 'utf8')).toMatch(/^---\nname: check-before-resurrecting\ndescription: .+\n---/);
   });
 

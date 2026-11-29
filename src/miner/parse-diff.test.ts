@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { parseDiff, shouldSkip } from './parse-diff.js';
+import fc from 'fast-check';
+import { parseDiff, shouldSkip, unquoteGitPath } from './parse-diff.js';
+import { extractBlocks } from './block-extract.js';
 import type { RawCommit } from '../core/types.js';
 
 function makeCommit(rawDiff: string): RawCommit {
@@ -41,8 +43,9 @@ describe('parseDiff', () => {
 
     const h0 = result.hunks[0]!;
     expect(h0.filePath).toBe('src/foo.ts');
-    expect(h0.oldStart).toBe(1);
-    expect(h0.newStart).toBe(1);
+    expect(h0.oldStart).toBe(2); // the first deleted line is old line 2; the @@ start (1) is kept in groupStart
+    expect(h0.groupStart).toBe(1);
+    expect(h0.newStart).toBe(2);
     expect(h0.deletedLines).toEqual(['const b = 2;', 'const c = 3;']);
     expect(h0.addedLines).toEqual(['const bc = 23;']);
 
@@ -150,5 +153,142 @@ describe('parseDiff – block comment context', () => {
     for (const ctx of [['/** x */', 'a();'], ['a();', 'b();'], ["glob('src/**/*.js');"]]) {
       expect(parseDiff(makeCommit(diff(ctx, ['x();', 'y();'])), []).hunks.map(h => h.startsInComment)).toEqual([false]);
     }
+  });
+});
+
+/** git's own quoting (core.quotePath on): control characters, quote, backslash and non-ASCII bytes become escapes. */
+function quoteGitPath(p: string): string {
+  let out = '"';
+  for (const b of Buffer.from(p, 'utf8')) {
+    const named: Record<number, string> = { 7: '\\a', 8: '\\b', 9: '\\t', 10: '\\n', 11: '\\v', 12: '\\f', 13: '\\r', 34: '\\"', 92: '\\\\' };
+    if (named[b] !== undefined) out += named[b];
+    else if (b < 32 || b >= 127) out += '\\' + b.toString(8).padStart(3, '0');
+    else out += String.fromCharCode(b);
+  }
+  return out + '"';
+}
+
+describe('parseDiff – every block of a git hunk keeps its own start line', () => {
+  // old file: lines 1..20; deletes 3-4 and 9-11 and 15 (context 5-8 and 12-14 between them)
+  const diff = [
+    'diff --git a/src/a.ts b/src/a.ts', 'index 1..2 100644', '--- a/src/a.ts', '+++ b/src/a.ts', '@@ -1,17 +1,11 @@',
+    ' l1', ' l2', '-l3', '-l4', ' l5', ' l6', ' l7', ' l8', '-l9', '-l10', '-l11', ' l12', ' l13', ' l14', '-l15', ' l16', ' l17',
+  ].join('\n');
+
+  it('gives each run its real old line and all runs the @@ start for the id', () => {
+    const r = parseDiff(makeCommit(diff), []);
+    expect(r.hunks.map(h => h.oldStart)).toEqual([3, 9, 15]);
+    expect(r.hunks.map(h => h.groupStart)).toEqual([1, 1, 1]);
+    expect(r.hunks.map(h => h.deletedLines.length)).toEqual([2, 3, 1]);
+  });
+
+  it('block hunkStart is the real line of the first kept line; groupStart is the @@ start', () => {
+    const r = parseDiff(makeCommit(diff), []);
+    const blocks = r.hunks.flatMap(h => extractBlocks(h, 'deleted', 2));
+    expect(blocks.map(b => [b.hunkStart, b.groupStart])).toEqual([[3, 1], [9, 1]]);
+  });
+
+  it('property: each run starts at the old line of its first deleted line', () => {
+    fc.assert(fc.property(
+      fc.array(fc.tuple(fc.integer({ min: 1, max: 4 }), fc.integer({ min: 1, max: 4 })), { minLength: 1, maxLength: 6 }),
+      fc.integer({ min: 1, max: 500 }),
+      (runs, start) => {
+        // runs: [context length, deleted length] pairs, then one trailing context line
+        const body: string[] = [];
+        const expected: number[] = [];
+        let old = start;
+        for (const [ctx, del] of runs) {
+          for (let i = 0; i < ctx; i++) { body.push(` c${old}`); old++; }
+          expected.push(old);
+          for (let i = 0; i < del; i++) { body.push(`-d${old}`); old++; }
+        }
+        body.push(` c${old}`);
+        const text = ['diff --git a/f.ts b/f.ts', '--- a/f.ts', '+++ b/f.ts', `@@ -${start},${old - start + 1} +${start},1 @@`, ...body].join('\n');
+        const hunks = parseDiff(makeCommit(text), []).hunks;
+        expect(hunks.map(h => h.oldStart)).toEqual(expected);
+        for (const h of hunks) expect(h.deletedLines[0]).toBe(`d${h.oldStart}`);
+      },
+    ));
+  });
+});
+
+describe('parseDiff – whole-file deletions', () => {
+  const diff = [
+    'diff --git a/lib/old.js b/lib/old.js', 'deleted file mode 100644', 'index 1..0', '--- a/lib/old.js', '+++ /dev/null', '@@ -1,3 +0,0 @@', '-a();', '-b();', '-c();',
+  ].join('\n');
+
+  it('mines a deleted file under its old path', () => {
+    const r = parseDiff(makeCommit(diff), []);
+    expect(r.hunks.map(h => [h.filePath, h.oldStart, h.deletedLines])).toEqual([['lib/old.js', 1, ['a();', 'b();', 'c();']]]);
+  });
+  it('still applies the skip list to a deleted file', () => {
+    expect(parseDiff(makeCommit(diff), ['lib/']).hunks).toEqual([]);
+    expect(parseDiff(makeCommit(diff.replaceAll('lib/old.js', 'package-lock.json')), ['package-lock.json']).hunks).toEqual([]);
+  });
+  it('does not carry a deleted file path into the next file', () => {
+    const next = ['diff --git a/x.js b/x.js', '--- a/x.js', '+++ b/x.js', '@@ -1,1 +1,1 @@', '-q', '+r'].join('\n');
+    expect(parseDiff(makeCommit(`${diff}\n${next}`), []).hunks.map(h => h.filePath)).toEqual(['lib/old.js', 'x.js']);
+  });
+  it('a created file (--- /dev/null) has no deleted lines', () => {
+    const add = ['diff --git a/n.js b/n.js', 'new file mode 100644', '--- /dev/null', '+++ b/n.js', '@@ -0,0 +1,2 @@', '+a', '+b'].join('\n');
+    const r = parseDiff(makeCommit(add), []);
+    expect(r.hunks.map(h => [h.filePath, h.deletedLines.length, h.addedLines.length])).toEqual([['n.js', 0, 2]]);
+  });
+});
+
+describe('parseDiff – deleted lines that look like headers', () => {
+  const diff = (del: string[]): string => [
+    'diff --git a/q.sql b/q.sql', 'index 1..2 100644', '--- a/q.sql', '+++ b/q.sql', `@@ -1,${del.length + 1} +1,1 @@`, ...del.map(l => '-' + l), ' end;',
+  ].join('\n');
+
+  it('keeps deleted SQL and Lua comment lines (`-- x` shows as `--- x`)', () => {
+    const r = parseDiff(makeCommit(diff(['-- first', 'select 1;', '-- second', 'select 2;'])), []);
+    expect(r.hunks).toHaveLength(1);
+    expect(r.hunks[0]!.filePath).toBe('q.sql');
+    expect(r.hunks[0]!.deletedLines).toEqual(['-- first', 'select 1;', '-- second', 'select 2;']);
+  });
+  it('keeps an added `++ x` line (`+++ x`) and the file it is in', () => {
+    const t = ['diff --git a/c.txt b/c.txt', '--- a/c.txt', '+++ b/c.txt', '@@ -1,2 +1,2 @@', '-old', '+++ plus', ' keep'].join('\n');
+    const r = parseDiff(makeCommit(t), []);
+    expect(r.hunks.map(h => [h.filePath, h.addedLines])).toEqual([['c.txt', ['++ plus']]]);
+  });
+  it('a header-less diff still starts the next file after the hunk is used up', () => {
+    const t = ['--- a/a.txt', '+++ b/a.txt', '@@ -1,1 +1,1 @@', '-x', '+y', '--- a/b.txt', '+++ b/b.txt', '@@ -1,1 +1,1 @@', '-p', '+q'].join('\n');
+    expect(parseDiff(makeCommit(t), []).hunks.map(h => [h.filePath, h.deletedLines])).toEqual([['a.txt', ['x']], ['b.txt', ['p']]]);
+  });
+  it('property: any deleted lines, however they start, stay deleted lines of the file', () => {
+    const line = fc.oneof(fc.string({ maxLength: 12 }), fc.string({ maxLength: 8 }).map(s => '-- ' + s), fc.string({ maxLength: 8 }).map(s => '-- a/' + s));
+    fc.assert(fc.property(fc.array(line.filter(l => !l.includes('\n') && !l.includes('\r')), { minLength: 1, maxLength: 8 }), del => {
+      const r = parseDiff(makeCommit(diff(del)), []);
+      expect(r.hunks.flatMap(h => h.deletedLines).length).toBe(del.length);
+      expect(r.hunks.flatMap(h => h.deletedLines)).toEqual(del);
+      expect(new Set(r.hunks.map(h => h.filePath))).toEqual(new Set(['q.sql']));
+    }));
+  });
+});
+
+describe('parseDiff – quoted paths', () => {
+  it('unquotes octal UTF-8 escapes (Korean file name)', () => {
+    expect(unquoteGitPath('"a/\\355\\225\\234.txt"')).toBe('a/\ud55c.txt');
+  });
+  it('reads a quoted header path and strips the prefix', () => {
+    const t = ['diff --git "a/\\355\\225\\234.txt" "b/\\355\\225\\234.txt"', '--- "a/\\355\\225\\234.txt"', '+++ "b/\\355\\225\\234.txt"', '@@ -1,1 +1,1 @@', '-x', '+y'].join('\n');
+    expect(parseDiff(makeCommit(t), []).hunks.map(h => h.filePath)).toEqual(['\ud55c.txt']);
+  });
+  it('a path with a space has git\'s trailing tab removed', () => {
+    const t = ['diff --git a/my file.txt b/my file.txt', '--- a/my file.txt\t', '+++ b/my file.txt\t', '@@ -1,1 +1,1 @@', '-x', '+y'].join('\n');
+    expect(parseDiff(makeCommit(t), []).hunks.map(h => h.filePath)).toEqual(['my file.txt']);
+  });
+  it('a quoted deleted file uses its old path', () => {
+    const t = ['diff --git "a/d\\303\\251j\\303\\240.js" "b/d\\303\\251j\\303\\240.js"', '--- "a/d\\303\\251j\\303\\240.js"', '+++ /dev/null', '@@ -1,1 +0,0 @@', '-x'].join('\n');
+    expect(parseDiff(makeCommit(t), []).hunks.map(h => h.filePath)).toEqual(['d\u00e9j\u00e0.js']);
+  });
+  it('property: unquote(quote(path)) is the path; unquoted text is unchanged', () => {
+    fc.assert(fc.property(fc.string({ unit: 'binary', maxLength: 20 }), p => {
+      expect(unquoteGitPath(quoteGitPath(p))).toBe(p);
+    }));
+    fc.assert(fc.property(fc.string({ maxLength: 20 }).filter(p => !(p.startsWith('"') && p.endsWith('"'))), p => {
+      expect(unquoteGitPath(p)).toBe(p);
+    }));
   });
 });

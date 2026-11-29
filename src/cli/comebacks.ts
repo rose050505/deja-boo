@@ -6,7 +6,7 @@ export const MAX_COMEBACKS = 5;
 export const NO_COMEBACKS = 'No comebacks found in history.';
 
 export const NEXT_STEP =
-  'Next: deja-boo check <file> · hooks: see README "Use it on your repo" · view it: drop .deja-boo/graveyard.json on https://rose050505.github.io/deja-boo/';
+  'Next: deja-boo try (replays a real burial from this repository, so you see an alarm) · deja-boo check <file> · hooks: see README "Use it on your repo" · view it: drop .deja-boo/graveyard.json on https://rose050505.github.io/deja-boo/';
 
 export interface Comeback {
   tombstone: Tombstone;

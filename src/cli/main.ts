@@ -8,6 +8,8 @@
  *
  *   deja-boo check [--no-head] <file|->  Match a file (or stdin) against .deja-boo/graveyard.json.
  *
+ *   deja-boo try                      Replay a real burial from this repository's history through `check`, so you can see an alarm.
+ *
  *   deja-boo obituary [options]       Ask GitHub why code died and write .deja-boo/obituaries.json (the only command that uses the network).
  *
  *   deja-boo hook                     Kiro PreToolUse adapter: event JSON on stdin, exit 2 blocks.
@@ -17,6 +19,7 @@
 
 import { runIndexCommand } from './index-command.js';
 import { runCheckCommand } from './check-command.js';
+import { runTryCommand } from './try-command.js';
 import { runHookCommand } from './hook-command.js';
 import { obituaryMain } from './obituary-command.js';
 import { DEFAULT_MINER_CONFIG } from '../core/types.js';
@@ -30,6 +33,8 @@ if (subcommand === 'index') {
   });
 } else if (subcommand === 'check') {
   runCheckCommand(rest);
+} else if (subcommand === 'try') {
+  runTryCommand();
 } else if (subcommand === 'obituary') {
   await obituaryMain(rest);
 } else if (subcommand === 'hook') {
@@ -44,6 +49,8 @@ Usage:
   deja-boo check [--no-head] <file|->
                              exit 0 clean, 1 warn, 2 block, 3 no graveyard. A file inside the repo is compared with its
                              HEAD version, so only what the new text makes worse is reported; --no-head checks the text alone
+  deja-boo try               Replay the newest real Revert (else comeback, else largest burial) of this repository through
+                             check, so you see a real alarm with commit, date and cause. Run it after index
   deja-boo obituary [--repo owner/name] [--limit N] [--graveyard <file>] [--out <file>]
                              Look up the pull requests and issues behind death commits on GitHub (the only command that
                              uses the network); writes .deja-boo/obituaries.json. Token: GITHUB_TOKEN, else \`gh auth token\`, else none

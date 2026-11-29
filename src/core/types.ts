@@ -234,8 +234,12 @@ export interface RawCommit {
 
 export interface Hunk {
   filePath: string;
+  /** Line in the old file where this run of changes begins (a git hunk with context lines in it yields several runs). */
   oldStart: number;
+  /** Line in the new file where this run of changes begins. */
   newStart: number;
+  /** Old start from the `@@` header that the run belongs to; the tombstone id keeps using it. Defaults to `oldStart`. */
+  groupStart?: number;
   deletedLines: string[];
   addedLines: string[];
   /** True when the old file is inside a `/* ... *\/` block comment where this hunk starts (known only when the opener is in the diff's context). */
@@ -249,8 +253,10 @@ export interface ParsedCommit {
 
 export interface RawBlock {
   filePath: string;
-  /** Line number in the old file (from @@ header), for stable id. */
+  /** Line number in the old file where the block's first line was (the new file for an added block). */
   hunkStart: number;
+  /** Old start from the `@@` header the block came from, for the stable id. Defaults to `hunkStart`. */
+  groupStart?: number;
   /** Raw content without the '-' prefix. */
   lines: string[];
 }

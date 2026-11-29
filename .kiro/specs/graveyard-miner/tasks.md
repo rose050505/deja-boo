@@ -582,6 +582,19 @@ Per label file: `revivals-50-hand.jsonl` real 16/20 and false 26/27 (unchanged);
 
 ---
 
+## Pre-submission review fixes (core run)
+
+- [x] **A1. Later deletion blocks of one `@@` hunk.** Each block now has its real old start line (`Hunk.oldStart`/`newStart` count context lines; `groupStart` keeps the `@@` start). The id of the first block of a hunk is unchanged (`sha1(commit:path:@@ start)`); later blocks add `:<n>`.
+  Note: `parse-diff.ts`, `block-extract.ts`, `build-tombstone.ts` (`ordinal`), `index.ts`. Tests: `parse-diff.test.ts` (property: each run starts at its first deleted line), `build-tombstone.test.ts`, `index.test.ts` (both blocks mined, first id equals the old formula), `web/src/real-history.test.ts` (requests demo stone `a36a5b61…` unchanged, still block at 0.95).
+- [x] **A2. Whole-file deletions.** `+++ /dev/null` now uses the `---` path; skip list unchanged. Tests in `parse-diff.test.ts` and `index.test.ts`.
+- [x] **A3. Deleted `-- ` lines.** `--- `/`+++ ` are headers only between `diff --git` and the first `@@` (or, without `diff --git`, after a used-up hunk followed by `+++ `). Property test with random deleted lines starting `-- `.
+- [x] **A4. Quoted paths.** `git -c core.quotePath=false log` plus `unquoteGitPath` (C-style escapes, octal bytes as UTF-8) and git's trailing tab on names with spaces. Property: unquote(quote(p)) = p.
+- [x] **Git failures.** `git log` exiting non-zero is a `MinerError` (an empty repository still reads as empty); `merge-base` errors other than "no" and an unreadable HEAD tree print one stderr line.
+- [x] **D. Re-mine.** The 6 research clones were re-indexed at the same heads (obituary files untouched, no network); `npm run web:data` rebuilt `web/public/graveyards/*.json` and `stats.json`. Before/after numbers: `research/results/remine-1129.md`.
+- [x] **Index next step.** The `Next:` line of `index` suggests `deja-boo try` first (see revenant-watch).
+
+---
+
 ## Dependency notes
 
 No new npm dependencies are introduced by this spec beyond what is already in the project. The implementation uses only:

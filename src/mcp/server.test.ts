@@ -78,6 +78,25 @@ describe('MCP server over stdio', () => {
     }
   }, 30_000);
 
+  it('picks up a re-index, and reports a corrupt graveyard, without a restart', async () => {
+    mkdirSync(join(dir, 'live/.deja-boo'), { recursive: true });
+    const file = join(dir, 'live/.deja-boo/graveyard.json');
+    writeFileSync(file, toGraveyardJson(graveyard));
+    const { client } = await connect(join(dir, 'live'));
+    try {
+      expect(JSON.parse(text(await client.callTool({ name: 'list_graveyard', arguments: {} })))).toHaveLength(1);
+      const second: Tombstone = { ...tombstone, id: 'b'.repeat(40), path: 'src/b.ts' };
+      writeFileSync(file, toGraveyardJson({ ...graveyard, tombstones: [tombstone, second] }));
+      expect(JSON.parse(text(await client.callTool({ name: 'list_graveyard', arguments: {} })))).toHaveLength(2);
+      writeFileSync(file, '<<<<<<< HEAD\n{}');
+      const bad = await client.callTool({ name: 'list_graveyard', arguments: {} });
+      expect(bad.isError).toBe(true);
+      expect(text(bad)).toBe('deja-boo: graveyard corrupt (not valid JSON, it has merge-conflict markers); run deja-boo index');
+    } finally {
+      await client.close();
+    }
+  }, 30_000);
+
   it('stdout carries only protocol frames', () => {
     // Raw run: initialize, then close stdin. Every stdout line must be JSON-RPC.
     const init = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 't', version: '0' } } });

@@ -121,12 +121,17 @@ export async function runIndexWithStats(
       }
 
       // Build tombstones from surviving deleted blocks.
+      const perHunk = new Map<string, number>();
       for (const block of survived) {
-        const tombstone = buildTombstone(block, parsed.meta, config, repoUrl);
+        // The first block of a `@@` hunk keeps its old id; later ones of the same hunk get a block number.
+        const hunkKey = `${block.filePath}:${block.groupStart ?? block.hunkStart}`;
+        const ordinal = perHunk.get(hunkKey) ?? 0;
+        const tombstone = buildTombstone(block, parsed.meta, config, repoUrl, ordinal);
         if (tombstone === null) {
           runStats.skippedEmpty++;
           continue;
         }
+        perHunk.set(hunkKey, ordinal + 1);
         // Dedup by id: first occurrence wins.
         if (!confirmed.has(tombstone.id) && !pendingGrace.has(tombstone.id)) {
           pendingGrace.set(tombstone.id, tombstone);
@@ -192,7 +197,7 @@ export async function runIndexWithStats(
   }
 
   // Mark tombstones whose code is still in the HEAD tree (same skip list as the walk).
-  const head = await fingerprintHead(repo, config);
+  const head = rawCommits.length === 0 ? null : await fingerprintHead(repo, config);
   for (const t of tombstones) {
     t.aliveAtHead = head !== null && isAliveAtHead(t.fingerprint, head);
     if (t.aliveAtHead) runStats.aliveAtHead++;

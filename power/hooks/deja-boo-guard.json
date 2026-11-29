@@ -7,7 +7,7 @@
       "matcher": "write",
       "action": {
         "type": "command",
-        "command": "npx -y github:rose050505/deja-boo hook"
+        "command": "sh -c 'bin=$(command -v deja-boo 2>/dev/null); if [ -z \"$bin\" ]; then r=$(git rev-parse --show-toplevel 2>/dev/null || pwd); [ -x \"$r/node_modules/.bin/deja-boo\" ] && bin=\"$r/node_modules/.bin/deja-boo\"; fi; if [ -n \"$bin\" ]; then exec \"$bin\" hook; fi; npx -y github:rose050505/deja-boo hook; c=$?; case $c in 0|1|2) exit $c;; esac; echo \"deja-boo: the guard could not run (deja-boo is not installed and npx failed with exit $c); this write was not checked. Install it once: npm install -g github:rose050505/deja-boo\" >&2; exit 1'"
       }
     },
     {
@@ -15,7 +15,7 @@
       "trigger": "Stop",
       "action": {
         "type": "command",
-        "command": "npx -y github:rose050505/deja-boo hook"
+        "command": "sh -c 'bin=$(command -v deja-boo 2>/dev/null); if [ -z \"$bin\" ]; then r=$(git rev-parse --show-toplevel 2>/dev/null || pwd); [ -x \"$r/node_modules/.bin/deja-boo\" ] && bin=\"$r/node_modules/.bin/deja-boo\"; fi; if [ -n \"$bin\" ]; then exec \"$bin\" hook; fi; npx -y github:rose050505/deja-boo hook; c=$?; case $c in 0|1|2) exit $c;; esac; echo \"deja-boo: the guard could not run (deja-boo is not installed and npx failed with exit $c); this write was not checked. Install it once: npm install -g github:rose050505/deja-boo\" >&2; exit 1'"
       }
     }
   ]

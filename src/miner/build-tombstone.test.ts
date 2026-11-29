@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { createHash } from 'node:crypto';
 import * as fc from 'fast-check';
 import { buildTombstone } from './build-tombstone.js';
 import type { RawBlock, MinerConfig, ParsedCommit } from '../core/types.js';
@@ -186,6 +187,25 @@ describe('buildTombstone – minHashes', () => {
     fc.assert(fc.property(fc.array(fc.stringMatching(/^[a-z ]{3,30}$/), { minLength: 1, maxLength: 12 }), fc.integer({ min: 0, max: 8 }), (lines, minHashes) => {
       const t = buildTombstone(makeBlock(lines), makeMeta(), { ...CONFIG, minHashes });
       return t === null || t.fingerprint.length >= minHashes;
+    }));
+  });
+});
+
+describe('buildTombstone – block ordinal in a hunk', () => {
+  const lines = ['function a(x) {', '  const y = x * 31 + 7;', '  return y % 13 === 0 ? y : y + 1;', '}'];
+  const block: RawBlock = { filePath: 'src/f.ts', hunkStart: 12, groupStart: 10, lines };
+  const meta = { hash: 'b'.repeat(40), authorEmail: 'a@b.c', subject: 'drop', body: '', authorDate: '2024-01-01T00:00:00Z', committerTimestamp: 1704067200 };
+
+  it('ordinal 0 uses the @@ start: the id formula of every earlier version', () => {
+    const t = buildTombstone(block, meta, { ...CONFIG, minHashes: 1 })!;
+    expect(t.id).toBe(createHash('sha1').update(`${'b'.repeat(40)}:src/f.ts:10`).digest('hex'));
+  });
+  it('property: different ordinals give different ids, the same ordinal the same id', () => {
+    fc.assert(fc.property(fc.integer({ min: 0, max: 50 }), fc.integer({ min: 0, max: 50 }), (a, b) => {
+      const cfg = { ...CONFIG, minHashes: 1 };
+      const ta = buildTombstone(block, meta, cfg, undefined, a)!;
+      const tb = buildTombstone(block, meta, cfg, undefined, b)!;
+      expect(ta.id === tb.id).toBe(a === b);
     }));
   });
 });

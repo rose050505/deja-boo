@@ -10,22 +10,25 @@ import { parseLinks } from './link-parser.js';
  *
  * With `repoUrl`, bare references in the message get `<repoUrl>/issues/N`.
  * Also stores the identifier-renamed fingerprint (`idFingerprint`) that scores multi-identifier renames at check time.
- * Invariant: same inputs always produce the same id.
+ * `ordinal` is how many tombstones from the same `@@` hunk of the same commit and file came before this one. The first keeps the id
+ * sha1(commit:path:@@ old start); later ones add `:ordinal`, so blocks of one hunk no longer collide.
+ * Invariant: same inputs always produce the same id; ordinal 0 gives the id every earlier version gave; different ordinals give different ids.
  */
 export function buildTombstone(
   block: RawBlock,
   meta: ParsedCommit['meta'],
   config: MinerConfig,
   repoUrl?: string,
+  ordinal = 0,
 ): Tombstone | null {
   const language = detectLanguage(block.filePath);
   const fingerprint = fingerprintLines(block.lines, { ...config, language });
 
   if (fingerprint.length === 0 || fingerprint.length < config.minHashes) return null;
 
-  // Stable id: sha1("${commit}:${path}:${hunkStart}")
+  // Stable id: sha1("${commit}:${path}:${@@ old start}"), plus ":${ordinal}" for the second and later block of a hunk.
   const id = createHash('sha1')
-    .update(`${meta.hash}:${block.filePath}:${block.hunkStart}`)
+    .update(`${meta.hash}:${block.filePath}:${block.groupStart ?? block.hunkStart}${ordinal > 0 ? `:${ordinal}` : ''}`)
     .digest('hex');
 
   const causeOfDeath =

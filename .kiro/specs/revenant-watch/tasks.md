@@ -154,3 +154,19 @@ Post-review fixes 4 results (`research/matching-eval.md` section 10; 1,745 watch
 - `.kiro/agents/graveyard-keeper.json`: diff review agent (read, shell, @deja-boo; shell limited to `git *` and `node dist/cli/main.js *`).
 - Hooks: `test-on-save.json` (PostFileSave), `session-brief.json` (SessionStart). No separate graveyard-refresh Stop hook, and no PostTaskExec hook (bury builds and re-mines, not cheap). `npm run bury` documented in the README.
 - Tests: `src/kiro-config.test.ts` covers the new files.
+
+## Pre-submission review fixes (core run)
+
+- [x] **B5. Shallow clones.** `index` checks `git rev-parse --is-shallow-repository` and prints a warning with `git fetch --unshallow`; it also warns whenever it finds 0 tombstones.
+  Note: `index-command.ts`; tests in `guard-paths.test.ts`.
+- [x] **B6. Subfolders.** `repoRoot` (`git rev-parse --show-toplevel`, the folder itself outside a repo) is used by `index`, `check`, `try`, the hooks (PreToolUse and Stop) and the MCP server; `.deja-boo/` and skip patterns are relative to the root.
+  Note: `src/watch/root.ts`, `paths.ts`; `index` from a subfolder no longer writes `src/.deja-boo`.
+- [x] **B7. Corrupt graveyard.** One shared validator (`src/core/validate.ts`, also used by the web page) in `readGraveyard`; failure prints `deja-boo: graveyard corrupt (<reason>); run deja-boo index`. Exit codes: `check` 3, hook 1 (the code the hook protocol shows without blocking, as for a bad event), Stop hook 0 with the line, MCP an error result with the line.
+- [x] **B8. Power hook.** `power/hooks/deja-boo-guard.json` runs a global `deja-boo`, then `<root>/node_modules/.bin/deja-boo`, then `npx`; if `npx` fails with a code other than 0, 1 or 2 it prints one stderr line and exits 1. Recommended install documented in `power/README.md`; tested with stub binaries in `src/power-hook.test.ts`.
+- [x] **B9. MCP reloads.** `src/mcp/source.ts` re-reads the graveyard and obituaries when either file's mtime or size changes; tested at the source level and over stdio.
+- [x] **B10. git errors.** `git()` in `src/watch/head.ts` prints one stderr line per distinct failure (not for "path not at HEAD" or an empty repository); the empty-repository check in the miner no longer depends on git's language (`LC_ALL=C`).
+
+## `deja-boo try` (judge path)
+
+- [x] **C11. `deja-boo try`.** Picks the newest Revert tombstone, else the tombstone with the newest comeback, else the largest one (only a stone that raises an alarm on its own lines), writes its deleted lines to a temporary file, runs the normal `check` on it, and ends by saying it was a replay of a real burial from this repository's history. The `Next:` line of `index` suggests it first.
+  Note: `src/cli/try-command.ts`; tests on the haunted-http fixture in `guard-paths.test.ts` (Revert case, picking order, missing graveyard, temp file removed).

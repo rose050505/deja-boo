@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import type { RawCommit, MinerConfig } from '../core/types.js';
+import { firstLine } from './git-warn.js';
 
 /**
  * Thrown when git is not on PATH or the directory is not a git repository.
@@ -75,6 +76,8 @@ export async function* spawnGitLog(
   await checkIsGitRepo(repo);
 
   const args = [
+    '-c',
+    'core.quotePath=false',
     'log',
     '--reverse',
     '--topo-order',
@@ -91,6 +94,8 @@ export async function* spawnGitLog(
   const child = spawn('git', args, {
     cwd: repo,
     stdio: ['ignore', 'pipe', 'pipe'],
+    // English messages, so the empty-repository check below does not depend on the user's language.
+    env: { ...process.env, LC_ALL: 'C' },
   });
 
   // Collect stderr for error reporting.
@@ -158,8 +163,13 @@ export async function* spawnGitLog(
 
   function tryFinalize(): void {
     if (!rlClosed || !childClosed) return;
-    // If git log exits non-zero after we already confirmed it's a git repo, it's
-    // likely an empty repo (no commits). Treat that as empty rather than an error.
+    // A repository without commits makes `git log` fail; that is an empty history. Any other failure is an error: an empty graveyard must never hide it.
+    if (childExitCode !== 0) {
+      const text = Buffer.concat(stderrChunks).toString('utf8');
+      if (!/does not have any commits yet|bad default revision 'HEAD'|unknown revision or path|ambiguous argument 'HEAD'/.test(text)) {
+        streamError = new MinerError(`git log failed (exit ${String(childExitCode)}): ${firstLine(text)}`);
+      }
+    }
     done = true;
     resolveNext?.();
     resolveNext = null;

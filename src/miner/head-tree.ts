@@ -3,6 +3,7 @@ import type { MinerConfig } from '../core/types.js';
 import { isSkippedPath } from '../core/skip.js';
 import { kgramSetOfLines } from '../core/match.js';
 import { detectLanguage } from './language.js';
+import { gitWarn } from './git-warn.js';
 
 const MAX_FILE_BYTES = 1_000_000;
 const CHUNK = 200;
@@ -49,7 +50,8 @@ export async function fingerprintHead(repo: string, config: Pick<MinerConfig, 's
   let listing: string;
   try {
     listing = (await run(repo, ['ls-tree', '-r', '-l', '-z', 'HEAD'])).toString('utf8');
-  } catch {
+  } catch (err) {
+    gitWarn(`could not read the HEAD tree (${String(err)}); "alive at HEAD" is not set on any tombstone.`);
     return null;
   }
 

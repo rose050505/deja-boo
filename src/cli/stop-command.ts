@@ -4,8 +4,8 @@ import type { Graveyard, RevenantHit, WatchConfig } from '../core/types.js';
 import { DEFAULT_MIN_HASHES } from '../core/types.js';
 import { isSkippedPath, resolveSkipPatterns } from '../core/skip.js';
 import { acknowledgedIds, findRevenants } from '../core/watch.js';
-import { loadConfig, loadGraveyard } from '../watch/load.js';
-import { git, gitShowHead } from '../watch/head.js';
+import { loadConfig, readGraveyard } from '../watch/load.js';
+import { EXPECTED_NO_HEAD, git, gitShowHead } from '../watch/head.js';
 import { formatEntries } from '../watch/format.js';
 
 export interface StopResult { exitCode: 0; stdout: string }
@@ -18,6 +18,8 @@ export interface StopDeps {
   /** Working-tree text, or undefined when deleted, binary or too large. */
   after(path: string): string | undefined;
   graveyard: Graveyard | undefined;
+  /** Why the graveyard file cannot be used, when it exists but is invalid. */
+  corrupt?: string;
   config: WatchConfig;
   /** Sorted-id key last blocked in this session, if any. */
   loadBlocked(sessionId: string): string | undefined;
@@ -59,7 +61,7 @@ export function decideStop(sessionId: string, deps: StopDeps): StopResult {
 const MAX_FILE_BYTES = 1_000_000;
 const STATE_FILE = '.deja-boo/stop-state.json';
 
-/** Real git and filesystem access for `decideStop` in `cwd`. Invariant: never throws; failures read as "nothing changed". */
+/** Real git and filesystem access for `decideStop` in `cwd` (the repository root: changed paths and `.deja-boo/` are relative to it). Invariant: never throws; failures read as "nothing changed". */
 export function gitStopDeps(cwd: string): StopDeps {
   const stateFile = join(cwd, STATE_FILE);
   const readState = (): Record<string, string> => {
@@ -70,9 +72,10 @@ export function gitStopDeps(cwd: string): StopDeps {
       return {};
     }
   };
+  const loaded = readGraveyard(cwd);
   return {
     changedFiles: () => {
-      const tracked = git(cwd, ['diff', '--name-only', '--relative', '-z', 'HEAD']);
+      const tracked = git(cwd, ['diff', '--name-only', '--relative', '-z', 'HEAD'], { expected: EXPECTED_NO_HEAD });
       if (tracked === undefined) return [];
       const untracked = git(cwd, ['ls-files', '--others', '--exclude-standard', '-z']) ?? '';
       return [...new Set([...tracked.split('\0'), ...untracked.split('\0')].filter(f => f !== ''))].sort();
@@ -86,7 +89,8 @@ export function gitStopDeps(cwd: string): StopDeps {
         return undefined;
       }
     },
-    graveyard: loadGraveyard(cwd),
+    graveyard: loaded.kind === 'ok' ? loaded.graveyard : undefined,
+    ...(loaded.kind === 'corrupt' ? { corrupt: loaded.reason } : {}),
     config: loadConfig(cwd).config,
     loadBlocked: id => readState()[id],
     saveBlocked: (id, key) => {

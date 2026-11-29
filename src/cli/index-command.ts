@@ -8,6 +8,19 @@ import { runIndexWithStats } from '../miner/index.js';
 import { toGraveyardJson } from '../miner/serialize.js';
 import { summaryLines } from './comebacks.js';
 import { MinerError } from '../miner/git-log.js';
+import { git } from '../watch/head.js';
+import { repoRoot } from '../watch/root.js';
+
+export const SHALLOW_WARNING = 'deja-boo: warning: this is a shallow clone, so most of its history is missing and most burials cannot be found. Run `git fetch --unshallow` and index again.';
+
+/** The warning for an index run that found nothing: says what was walked and what to check. */
+export const zeroWarning = (commits: number, minBlockLines: number): string =>
+  `deja-boo: warning: 0 tombstones found after walking ${commits} commits. Either no block of ${minBlockLines} or more lines was ever deleted, or the history is incomplete (a shallow clone: git fetch --unshallow).`;
+
+/** True when git says the repository is a shallow clone (`git rev-parse --is-shallow-repository`); false when it says no or cannot tell. */
+export function isShallow(repo: string): boolean {
+  return git(repo, ['rev-parse', '--is-shallow-repository'], { quiet: true })?.trim() === 'true';
+}
 
 /**
  * Entry point for `deja-boo index [repo] [options]`.
@@ -36,8 +49,8 @@ export async function runIndexCommand(argv: string[]): Promise<void> {
     },
   });
 
-  const repo = resolve(positionals[0] ?? '.');
-  // Default: where `check`, the hooks and the MCP server read it.
+  // The repository root, whatever subfolder this runs from: `.deja-boo/` lives there, where `check`, the hooks and the MCP server read it.
+  const repo = repoRoot(resolve(positionals[0] ?? '.'));
   const out = values.out !== undefined ? resolve(values.out) : join(repo, '.deja-boo', 'graveyard.json');
 
   // Build config without optional properties first, then conditionally add them.
@@ -87,6 +100,9 @@ export async function runIndexCommand(argv: string[]): Promise<void> {
   if (values['since'] !== undefined) baseConfig.since = values['since'] as string;
   if (values['until'] !== undefined) baseConfig.until = values['until'] as string;
 
+  const shallow = isShallow(repo);
+  if (shallow) process.stderr.write(`${SHALLOW_WARNING}\n`);
+
   try {
     const { graveyard, stats } = await runIndexWithStats(repo, baseConfig);
 
@@ -107,6 +123,8 @@ export async function runIndexCommand(argv: string[]): Promise<void> {
     console.log(`Merge artifacts  : ${stats.mergeArtifacts} (excluded from revivals)`);
     console.log(`Alive at HEAD    : ${stats.aliveAtHead} (${graveyard.stats.aliveAtHeadReverts} Reverts stay watched)`);
     console.log(`Output           : ${out}`);
+    if (graveyard.tombstones.length === 0 && !shallow) process.stderr.write(`${zeroWarning(stats.commitsWalked, baseConfig.minBlockLines)}\n`);
+    else if (graveyard.tombstones.length === 0) process.stderr.write(`deja-boo: 0 tombstones found; this is a shallow clone, see the warning above.\n`);
     for (const line of summaryLines(graveyard.tombstones)) console.log(line);
   } catch (err) {
     if (err instanceof MinerError) {

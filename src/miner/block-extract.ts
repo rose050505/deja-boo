@@ -27,11 +27,15 @@ export function extractBlocks(
   minLines: number,
 ): RawBlock[] {
   let sourceLines = side === 'deleted' ? hunk.deletedLines : hunk.addedLines;
+  // Lines dropped from the front, so the block starts at its own first line.
+  let skipped = 0;
   if (side === 'deleted' && hunk.startsInComment === true) {
     const close = sourceLines.findIndex(l => l.includes('*/'));
-    sourceLines = close < 0 ? [] : sourceLines.slice(close + 1);
+    skipped = close < 0 ? sourceLines.length : close + 1;
+    sourceLines = sourceLines.slice(skipped);
   }
-  const hunkStart = side === 'deleted' ? hunk.oldStart : hunk.newStart;
+  const firstNonBlank = sourceLines.findIndex(l => l.trim().length > 0);
+  const hunkStart = (side === 'deleted' ? hunk.oldStart : hunk.newStart) + skipped + Math.max(0, firstNonBlank);
 
   // Filter out blank lines; blanks do not end the run per REQ-3.
   const nonBlank = sourceLines.filter(l => l.trim().length > 0);
@@ -39,5 +43,5 @@ export function extractBlocks(
   if (nonBlank.length < minLines) return [];
   if (side === 'deleted' && nonBlank.every(isCommentLine)) return [];
 
-  return [{ filePath: hunk.filePath, hunkStart, lines: nonBlank }];
+  return [{ filePath: hunk.filePath, hunkStart, groupStart: hunk.groupStart ?? (side === 'deleted' ? hunk.oldStart : hunk.newStart), lines: nonBlank }];
 }

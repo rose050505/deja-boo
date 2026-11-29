@@ -4,6 +4,7 @@ import type { MinerConfig } from '../core/types.js';
 import { isSkippedPath } from '../core/skip.js';
 import { kgramSetOfLines } from '../core/match.js';
 import { detectLanguage } from './language.js';
+import { gitWarn } from './git-warn.js';
 
 const MAX_FILE_BYTES = 1_000_000;
 /** Most cached blob fingerprints, in hashes (4 bytes each), before new blobs are no longer cached. */
@@ -192,8 +193,12 @@ export class RepoReader {
     if (known !== undefined) return known;
     let ok = false;
     try {
-      ok = (await run(this.repo, ['merge-base', '--is-ancestor', ancestor, descendant])).code === 0;
-    } catch {
+      const { code } = await run(this.repo, ['merge-base', '--is-ancestor', ancestor, descendant]);
+      ok = code === 0;
+      // Exit 1 is the answer "no"; anything else means git could not answer (for example a missing commit).
+      if (code !== 0 && code !== 1) gitWarn(`git merge-base failed (exit ${String(code)}) for ${ancestor.slice(0, 8)}..${descendant.slice(0, 8)}; treating it as not an ancestor.`);
+    } catch (err) {
+      gitWarn(`could not run git merge-base: ${String(err)}`);
       ok = false;
     }
     this.ancestry.set(key, ok);

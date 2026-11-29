@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { runIndex, runIndexWithStats } from './index.js';
 import { DEFAULT_MINER_CONFIG } from '../core/types.js';
@@ -267,5 +268,71 @@ describe('runIndex – post-review fixes 4', () => {
     expect(merged.graveyard.tombstones.flatMap(t => t.revivals)).toEqual([]);
     expect(merged.stats.revivalsNotAncestor).toBe(1);
     expect(stats.revivalsNotAncestor).toBe(0);
+  });
+});
+
+describe('runIndex – burials the diff parser used to lose', () => {
+  const fnBlock = (name: string): string[] => [
+    `function ${name}(input: string) {`,
+    `  const parts = input.split('${name}');`,
+    `  const total = parts.reduce((n, p) => n + p.length * 7, 0);`,
+    `  return total + ${name.length};`,
+    '}',
+  ];
+  const keep = (n: number): string[] => Array.from({ length: n }, (_, i) => `const keep${i} = ${i};`);
+  const sha1 = (s: string): string => createHash('sha1').update(s).digest('hex');
+  const headOf = (): string => execSync('git rev-parse HEAD', { cwd: repo }).toString().trim();
+
+  it('two deletion blocks in one @@ hunk both become tombstones; the first keeps the old id', async () => {
+    const before = [...keep(2), ...fnBlock('alpha'), ...keep(2), ...fnBlock('beta'), ...keep(2)];
+    timedCommit(repo, 'src/two.ts', before.join('\n') + '\n', 'add two', '2024-01-01T00:00:00Z');
+    timedCommit(repo, 'src/two.ts', [...keep(2), ...keep(2), ...keep(2)].join('\n') + '\n', 'remove both', '2024-03-01T00:00:00Z');
+    const death = headOf();
+    const g = await runIndex(repo, CFG);
+    const two = g.tombstones.filter(t => t.path === 'src/two.ts');
+    expect(two.map(t => t.lines[0]).sort()).toEqual(['function alpha(input: string) {', 'function beta(input: string) {']);
+    // `git diff -U3` makes one @@ hunk starting at old line 1 + 0 (context begins at line 1): the old id formula for the first block.
+    const hunkStart = Number(/^@@ -(\d+)/m.exec(execSync(`git show ${death} -- src/two.ts`, { cwd: repo }).toString())![1]);
+    const first = sha1(`${death}:src/two.ts:${hunkStart}`);
+    expect(two.find(t => t.lines[0]!.includes('alpha'))!.id).toBe(first);
+    expect(two.find(t => t.lines[0]!.includes('beta'))!.id).toBe(sha1(`${death}:src/two.ts:${hunkStart}:1`));
+    expect(new Set(g.tombstones.map(t => t.id)).size).toBe(g.tombstones.length);
+  });
+
+  it('a whole deleted file is a burial', async () => {
+    timedCommit(repo, 'src/gone.ts', fnBlock('gamma').join('\n') + '\n', 'add gamma', '2024-01-01T00:00:00Z');
+    execSync('git rm -q src/gone.ts', { cwd: repo });
+    execSync('GIT_AUTHOR_DATE="2024-03-01T00:00:00Z" GIT_COMMITTER_DATE="2024-03-01T00:00:00Z" git commit -q -m "drop gamma file"', { cwd: repo, shell: '/bin/bash' });
+    const g = await runIndex(repo, CFG);
+    const t = g.tombstones.find(x => x.path === 'src/gone.ts');
+    expect(t).toBeDefined();
+    expect(t!.causeOfDeath).toBe('drop gamma file');
+    expect(t!.lines[0]).toBe('function gamma(input: string) {');
+  });
+
+  it('a deleted file on the skip list is still not mined', async () => {
+    timedCommit(repo, 'package-lock.json', fnBlock('delta').join('\n') + '\n', 'add lock', '2024-01-01T00:00:00Z');
+    execSync('git rm -q package-lock.json', { cwd: repo });
+    execSync('GIT_AUTHOR_DATE="2024-03-01T00:00:00Z" GIT_COMMITTER_DATE="2024-03-01T00:00:00Z" git commit -q -m "drop lock"', { cwd: repo, shell: '/bin/bash' });
+    expect((await runIndex(repo, { ...CFG })).tombstones.filter(t => t.path === 'package-lock.json')).toEqual([]);
+  });
+
+  it('deleted SQL comment lines (`-- x`) stay in the block and the file keeps its name', async () => {
+    const sql = ['-- migrate users', 'alter table users add column age int;', '-- backfill ages', 'update users set age = 0 where age is null;', '-- index them', 'create index users_age on users (age);'];
+    timedCommit(repo, 'db/up.sql', ['select 1;', ...sql, 'select 2;'].join('\n') + '\n', 'add migration', '2024-01-01T00:00:00Z');
+    timedCommit(repo, 'db/up.sql', 'select 1;\nselect 2;\n', 'drop migration', '2024-03-01T00:00:00Z');
+    const g = await runIndex(repo, CFG);
+    const t = g.tombstones.find(x => x.path === 'db/up.sql');
+    expect(t).toBeDefined();
+    expect(t!.lines).toEqual(sql);
+  });
+
+  it('a Korean file name and a name with a space are mined under their real names', async () => {
+    for (const name of ['src/\ud55c\uae00.ts', 'src/my file.ts']) {
+      timedCommit(repo, name, [...keep(1), ...fnBlock('eps' + name.length)].join('\n') + '\n', `add ${name.length}`, '2024-01-01T00:00:00Z');
+      timedCommit(repo, name, keep(1).join('\n') + '\n', `remove ${name.length}`, '2024-03-01T00:00:00Z');
+    }
+    const g = await runIndex(repo, CFG);
+    expect(g.tombstones.map(t => t.path).sort()).toEqual(['src/my file.ts', 'src/\ud55c\uae00.ts']);
   });
 });
