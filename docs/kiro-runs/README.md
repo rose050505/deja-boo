@@ -66,6 +66,7 @@ This folder keeps the console output of those runs, together with the reviewer p
 | `r22_design_pass.log` | `r22_design_pass_prompt.md` | The owner found the ghost scary: a new art set in one style (cute ghost, five sprite tombstones, hero, horizon), sprite tombstones with a stable choice per stone, the cute ghost for every hit, and a design pass (panel surfaces, centred column, segmented chips, compact drop zone, accent-bar cards, calmer edge tint) |
 | `r23_label_column.log` | `r23_label_column_prompt.md` | Stones showed through the sticky row-label column; made it opaque with a narrow fade |
 | `r24_alive.log`, `r24_alive_resume.log` | `r24_alive_prompt.md` | The owner wanted a minimal, trying-to-be-scary ghost, animation and a game feel: one animated SVG ghost (idle, BOO, block, warn) behind the hero stone and rising from haunted stones, reveal on scroll, count-up, fireflies, moon glow, parallax, a summon spell, dust, a similarity meter from the matcher config, an item-card tooltip; resumed once after a network drop |
+| `r25_smoke_scare.log` | `r25_smoke_scare_prompt.md` | The owner wanted the ghost to hide, slip out like smoke, then grow and scare: one entrance sequence (hidden, smoke, form, scare at 1.6×, settle) for the hero and the big graveyard ghost, smoke puffs, a short frame shake |
 
 ## Rehearsals: Kiro as the test subject
 

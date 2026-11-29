@@ -1,0 +1,143 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Read File
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] Read File
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The smoke-and-scare entrance is in and committed as `2503318`, not pushed. `npm test` (798 tests), `npx tsc --noEmit`, `npm run build` and `npm run web:build` all pass.
+
+I only checked the hero in a browser: headless Chrome at 1440×900, eight screenshots across the sequence. I did not check the graveyard ghost, 375 px, or the frame shake. Headless virtual time is only approximate, so the frame-by-frame check is still yours. I also didn't measure express for long tasks.
+
+In those screenshots the hero ghost came out smoky and blurred, then formed, then lunged big with angry brows and an open mouth, then settled to its normal size. At the lunge frames the "BOO!" bubble was still faint and partly behind the tree. That may be the bubble's pop-in animation caught mid-way.
+
+**What changed**
+- **One sequence for both ghosts:** hidden, smoke, form, scare, settle, then idle, at 0, 0.3, 1.4, 1.65, 1.9 and 2.5 s. The timings are the `ENTRANCE` constants in `ghost.ts`, which also set `--t-*` CSS properties that the keyframes read.
+- **Smoke:** ghost starts thin, stretched, blurred and low in opacity. It rises with an S-shaped sway. Seven CSS puffs (ecto and bone) come with it, and the first is the faint wisp during the hidden phase. They are removed after 2.2 s.
+- **Scare:**
+  - The ghost grows to 1.6× from its centre, leaning toward the screen centre.
+  - Arms snap up and the brows and mouth change. The BOO bubble appears.
+  - The `onBoo` hook fires, so the chirp plays here (it also plays on the intro now, not only on a click).
+  - The hero stage or graveyard frame shakes for 150 ms, and `#deleted` flashes red for a block.
+- **Clip:** the stone clip is lifted once the ghost has formed, so the lunge isn't cut.
+- **Hero:** it starts 0.8 s after the picture has loaded. A click replays only scare and settle.
+- **Graveyard:** the first hit gets the full sequence. Small ghosts fade in from smoke in 0.6 s with no scare, and the final opacity is still `ghostOpacity(similarity)`.
+- **Reduced motion:** the ghost shows in its idle pose at once, with no puffs or shake. A click only holds the BOO pose.
+- **Performance:** one animated element per ghost plus the puffs. The blur exists only in the smoke and form keyframes.
+- **Centring:** the sky padding above the graveyard goes from 48 to 72 px, and the centring extent now covers the 1.6× peak (`BIG_GHOST_PEAK_RISE` 170, `BIG_GHOST_PEAK_LEFT` 120). A test checks the peak fits at 1280×720, 375 px and 1440 px.
+- **Dust removed:** the old dust burst is gone (`dustParticles` is now `smokePuffs`).
+- **Spec:** REQ-14 gets K7 and a Task 39 note.
+
+I skipped the optional SVG turbulence filter, so the smoke edges are blur only.
+
+**Tests**
+- The phases come in order, with their times.
+- Reduced motion skips the sequence.
+- A hero click replays only the scare, and only from idle.
+- Small ghosts never get the scare.
+- The scare triggers the sound hook and the shake.
+- No filter is left outside the entrance keyframes.
+
+Two existing tests that checked the old rise keyframe and the 48 px padding were updated.
+
+I left `docs/kiro-runs/r25_*` untracked, as I found it. A stray process of someone else's was already using port 8765, so I used another port and stopped my own server afterwards.
