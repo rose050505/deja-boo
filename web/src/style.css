@@ -206,12 +206,6 @@ main { position: relative; z-index: 1; display: grid; grid-template-columns: min
 .stone:hover .sprite { translate: 0 -2px; filter: drop-shadow(0 0 6px rgba(124, 255, 178, 0.55)); }
 .stone:focus-visible .sprite { filter: drop-shadow(0 0 2px var(--ecto)) drop-shadow(0 0 6px var(--ecto)); }
 .stone.haunted .sprite { filter: drop-shadow(0 0 5px rgba(124, 255, 178, 0.85)); }
-.ghost .ghost-fallback { display: none; }
-.ghost.noimg .ghost-fallback { display: inline; }
-.ghost.noimg .ghost-img { display: none; }
-.ghost-fallback path { fill: var(--ecto); }
-.ghost .eye { fill: var(--navy); }
-.ghost.big .ghost-img { filter: drop-shadow(0 0 8px rgba(124, 255, 178, 0.45)); }
 .ghost-pct.big { font-size: 22px; stroke-width: 4px; }
 .ghost-pct { fill: var(--ecto); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--navy); stroke-width: 3px; }
 .fog-base { position: absolute; left: 0; bottom: 0; width: 200%; height: 55%; pointer-events: none; opacity: 0.5;
@@ -219,7 +213,12 @@ main { position: relative; z-index: 1; display: grid; grid-template-columns: min
               radial-gradient(ellipse at 75% 100%, rgba(232,226,208,0.16), transparent 60%) 12.5% 0 / 25% 100% repeat-x; }
 .fog { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 100%, rgba(232,226,208,0.55), rgba(232,226,208,0.1) 70%); opacity: 0; transition: opacity 0.6s; }
 .stone-label { fill: var(--bone); font-size: 12px; font-weight: 700; pointer-events: none; paint-order: stroke; stroke: var(--navy); stroke-width: 3px; }
-.tip { position: absolute; z-index: 5; max-width: min(20rem, 80%); background: var(--surfb); color: var(--bone); box-shadow: 0 0 0 1px var(--hair2), 0 8px 20px rgba(0, 0, 0, 0.45); border-radius: 8px; padding: 0.3rem 0.6rem; font: italic 0.875rem Georgia, serif; pointer-events: none; }
+.tip { position: absolute; z-index: 5; max-width: min(18rem, 80%); background: linear-gradient(var(--surfa), var(--surfb)); color: var(--bone); box-shadow: 0 0 0 1px var(--hair2), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 24px rgba(0, 0, 0, 0.5); border-radius: 10px; padding: var(--s3); pointer-events: none; }
+.tip p { margin: 0; }
+.tip-epitaph { font: italic 0.9375rem/1.4 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.tip-meta { margin-top: var(--s1); color: var(--mist); font: 0.75rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.tip-hint { margin-top: var(--s2); padding-top: var(--s1); border-top: 1px solid var(--hair); color: var(--mist); font-size: 0.75rem; }
+.tip-badge { display: inline-block; margin-bottom: var(--s2); border-radius: 999px; padding: 0 0.6rem; background: var(--blood); color: #ffffff; font: 700 0.6875rem/1.5 system-ui, sans-serif; letter-spacing: 0.12em; }
 .tip[hidden] { display: none; }
 .stamp-host { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: flex; align-items: flex-start; justify-content: center; padding: 0.8rem 0.5rem 0 calc(var(--label-w) + 0.5rem); }
 .stamp { background: rgba(11, 16, 32, 0.9); color: var(--bone); border: 4px solid var(--bone); border-radius: 6px; padding: 0.3rem 1rem 0.5rem; text-align: center; rotate: -4deg; max-width: min(24rem, 90%); }
@@ -277,22 +276,114 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
 .foot { padding-top: var(--s5); padding-bottom: var(--s6); text-align: center; color: var(--mist); font-size: 0.8125rem; }
 .foot p { margin: 0 auto; max-width: 70ch; padding-top: var(--s5); border-top: 1px solid var(--hair); }
 
+/* Batch K: alive. Static look of everything that moves; the motion itself sits in the no-preference block below. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.count { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+/* The ghost: the inline ghost.svg. Parts are classes (g-*), state classes come from ghost.ts. Calm pose by default, BOO pose in .g-boo. */
+.ghost-anim { transform-box: fill-box; transform-origin: 50% 100%; }
+.ghost-anim > svg { display: block; overflow: visible; }
+.g-arm-l { transform: rotate(-62deg); }
+.g-arm-r { transform: rotate(62deg); }
+.g-boo .g-arm-l, .g-boo .g-arm-r { transform: none; }
+.g-brows, .g-mouth, .g-bubble { display: none; }
+.g-boo .g-brows, .g-boo .g-mouth, .g-boo .g-bubble { display: inline; }
+.g-boo .g-brows-calm, .g-boo .g-mouth-calm { display: none; }
+.g-eyes { transform: translate(var(--px, 0px), var(--py, 0px)); }
+.g-blink .g-eyes { transform: translate(var(--px, 0px), var(--py, 0px)) scaleY(0.1); }
+.g-hidden { translate: 0 125%; }
+.g-small .g-glow { filter: none; }
+.g-bubble { transform-box: fill-box; transform-origin: 15% 100%; }
+/* A warn is the softer ghost: no red line, only the ecto glow. Blood red stays with blocks. */
+.lv-warn .g-deleted, .lv-warn .g-strike { stroke: var(--mist); }
+.dust { fill: #8a9a8b; opacity: 0; }
+
+/* Hero: the ghost behind the cracked tombstone. Everything inside .hg-box is placed in percent of the 1344x756 picture; hero.ts sets the box like object-fit: cover. */
+.hg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hg-box { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.hg-glow { position: absolute; left: 67.7%; top: 22.5%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(232, 226, 208, 0.5), rgba(232, 226, 208, 0) 65%); opacity: 0.6; }
+/* The stone's outline (arch) in picture percent: everything below it is hidden, so the ghost comes out from behind the stone. */
+.hg-clip { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 63.5%, 87.05% 63.5%, 86.76% 60.32%, 85.27% 57.94%, 82.74% 57.01%, 80.21% 57.41%, 78.42% 59.13%, 77.38% 62.43%, 77.23% 63.5%, 0 63.5%); }
+.hg-ghost { position: absolute; left: 82.2%; top: 43.1%; width: 8.8%; aspect-ratio: 116 / 112; translate: -50% 0; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.hg-anim { display: block; width: 100%; height: 100%; }
+.hg-anim > svg { width: 100%; height: 100%; }
+@media (max-width: 799px) { .hg-layer { inset: 0 0 auto 0; aspect-ratio: 16 / 9; } }
+
+/* Fireflies: small ecto dots. They live in the right of the hero picture and over the graveyard frame, never over the headline. */
+.fireflies { position: absolute; inset: 0; pointer-events: none; }
+.gy-wrap .fireflies { z-index: 2; }
+.ff { position: absolute; left: var(--l); top: var(--t); width: 4px; height: 4px; border-radius: 50%; background: var(--ecto); box-shadow: 0 0 6px 2px rgba(124, 255, 178, 0.55); opacity: 0.5; }
+
+/* Buttons: the primary one carries a shimmer (only while idle) and a glow on hover and focus (above). */
+.btn.primary { position: relative; overflow: hidden; }
+.btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0)); translate: -150% 0; pointer-events: none; }
+
+/* The summon spell. */
+.cast { position: fixed; z-index: 60; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid var(--ecto); box-shadow: 0 0 16px rgba(124, 255, 178, 0.6), inset 0 0 12px rgba(124, 255, 178, 0.4); pointer-events: none; }
+.cast::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 2px dashed rgba(124, 255, 178, 0.7); }
+.cast::after { content: ""; position: absolute; inset: 11px; border: 2px solid rgba(124, 255, 178, 0.55); rotate: 45deg; }
+
+/* Similarity meter in the lead evidence card: a track from 0 to 100 %, the fill, and the real warn and block thresholds. */
+.meter { margin: var(--s4) 0 var(--s3); }
+.meter-track { position: relative; height: 12px; margin-top: var(--s4); border-radius: 999px; background: var(--inset); box-shadow: inset 0 0 0 1px var(--hair2); }
+.meter-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--ecto); transform-origin: left center; transform: scaleX(var(--to, 0)); }
+.meter-fill.block { background: var(--blood); }
+.meter-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--bone); border-radius: 1px; }
+.meter-mark::after { position: absolute; bottom: 100%; padding-bottom: 2px; color: var(--mist); font-size: 0.6875rem; line-height: 1.2; white-space: nowrap; }
+.meter-mark.warn::after { content: "warn " attr(data-pct) "%"; right: -1px; }
+.meter-mark.block::after { content: "block " attr(data-pct) "%"; left: -1px; }
+.meter-text { margin: var(--s2) 0 0; color: var(--mist); }
+
 /* Motion only when the visitor has not asked for less. Everything here is a one-shot except the fog and the stars. */
 @media (prefers-reduced-motion: no-preference) {
   .stone .sprite { transition: translate 0.15s ease, filter 0.15s ease; }
   .btn, .chip { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
   .stone.haunted { animation: shake 0.4s 2; }
   .stone.haunted.cracked .sprite { animation: crack-flash 0.9s ease-out 2; }
-  .ghost { animation: ghost-rise 1.1s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
   .edge-block { animation: edge-flash 1s ease-out both; }
   .stamp { animation: stamp-in 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both, stamp-out 0.8s ease 3.4s forwards; }
   .fog-base { animation: fog-slide 90s linear infinite; }
   .gy-wrap.foggy .fog { animation: drift 9s ease-in-out infinite alternate; }
   .sky .stars { animation: twinkle 5s ease-in-out infinite alternate; }
   .sky .stars.b { animation-duration: 7s; animation-delay: -2s; }
+  /* Batch K: the ghost. Bob and hem sway live on inner parts; rise, pop and shake on the wrapper (separate properties, so they compose). */
+  .g-float { animation: g-bob 3.6s ease-in-out infinite alternate; }
+  .g-small .g-float { animation-duration: 3.2s; }
+  .g-big .g-body { animation: g-sway 2.6s ease-in-out infinite alternate; }
+  .g-arm-l, .g-arm-r { transition: transform 0.14s ease-out; }
+  .g-rise { animation: ghost-rise 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
+  .g-boo { animation: g-pop 0.45s ease-out; }
+  .lv-block.g-boo { animation: g-pop 0.45s ease-out, g-shake 0.4s ease-in-out 0.1s; }
+  .g-boo .g-bubble { animation: bubble-in 0.25s ease-out both; }
+  .lv-block .g-deleted, .lv-block .g-strike { animation: del-pulse 0.9s ease-in-out 3; }
+  .lv-warn.g-boo .g-glow { animation: warn-glow 1.2s ease-out; }
+  .g-off, .g-off * { animation-play-state: paused !important; }
+  .dust { animation: dust-puff 0.9s ease-out both; }
+  .hg-glow { animation: moon-pulse 6s ease-in-out infinite alternate; }
+  .ff { animation: ff-drift var(--s) ease-in-out var(--d) infinite alternate, ff-flicker calc(var(--s) * 0.37) ease-in-out var(--d) infinite; }
+  .btn.primary::after { animation: shimmer 5.5s ease-in-out 1.5s infinite; }
+  .cast { animation: cast-ring 0.6s ease-out both; }
+  .meter-fill { animation: meter-fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both; }
+  .js-reveal .reveal:not(.in) { opacity: 0; translate: 0 16px; }
+  .reveal { transition: opacity 0.6s ease-out var(--rv, 0ms), translate 0.6s ease-out var(--rv, 0ms); }
+  @keyframes ghost-rise { from { translate: 0 125%; } to { translate: 0 0; } }
+  @keyframes g-bob { from { translate: 0 0; } to { translate: 0 -3px; } }
+  @keyframes g-sway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.6deg); } }
+  @keyframes g-pop { 0% { scale: 1; } 40% { scale: 1.12; } 100% { scale: 1; } }
+  @keyframes g-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -3deg; } 75% { rotate: 3deg; } }
+  @keyframes bubble-in { from { opacity: 0; scale: 0.5; } to { opacity: 1; scale: 1; } }
+  @keyframes del-pulse { 0%, 100% { stroke: #e0565b; } 50% { stroke: #ff3b2f; } }
+  @keyframes warn-glow { 0% { opacity: 0.7; } 100% { opacity: 1; } }
+  @keyframes dust-puff { 0% { opacity: 0.9; translate: 0 0; } 100% { opacity: 0; translate: var(--dx) var(--dy); } }
+  @keyframes moon-pulse { from { opacity: 0.4; scale: 0.92; } to { opacity: 0.9; scale: 1.08; } }
+  @keyframes ff-drift { to { translate: var(--dx) var(--dy); } }
+  @keyframes ff-flicker { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.95; } }
+  @keyframes shimmer { 0%, 65% { translate: -150% 0; } 100% { translate: 350% 0; } }
+  @keyframes cast-ring { from { scale: 0.3; opacity: 1; rotate: 0deg; } 70% { opacity: 0.8; } to { scale: 9; opacity: 0; rotate: 120deg; } }
+  @keyframes meter-fill { from { transform: scaleX(0); } }
   @keyframes shake { 0%, 100% { translate: 0 0; } 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
   @keyframes crack-flash { 0%, 100% { filter: drop-shadow(0 0 5px rgba(124, 255, 178, 0.85)); } 40% { filter: drop-shadow(0 0 4px rgba(255, 70, 50, 1)) drop-shadow(0 0 10px rgba(192, 57, 43, 0.9)); } }
-  @keyframes ghost-rise { from { translate: 0 40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
   @keyframes edge-flash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0.14; } }
   @keyframes stamp-in { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @keyframes stamp-out { to { opacity: 0; } }
@@ -300,8 +391,10 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
   @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-2%); } }
   @keyframes twinkle { from { opacity: 0.45; } to { opacity: 1; } }
 }
-/* Reduced motion: final states, no movement. The stamp stays visible, the edge stays a steady faint red, the ghost stands in place. */
+/* Reduced motion: final states, no movement. The stamp stays visible, the edge stays a steady faint red, the ghost stands in place. No fireflies, no cast ring, no dust, no parallax (the script does not run it). */
 @media (prefers-reduced-motion: reduce) {
+  .fireflies, .cast, .dust-burst { display: none; }
+  .g-still .g-float, .g-still .g-body { transform: none; }
   .fog { transition: none; }
   .edge-block { opacity: 0.14; }
   .stamp { opacity: 1; rotate: 0deg; }

@@ -3,7 +3,7 @@ import { clear, h } from './dom.ts';
 import { loadGraveyard, loadIndex, loadStats, commitUrl, type RepoEntry, type SiteStats, type WebTombstone } from './data.ts';
 import { mountGraveyard, type GraveyardView } from './graveyard-view.ts';
 import { DEMO_REPO, DEMO_SNIPPET } from './demo-snippet.ts';
-import { fogDensity, restLine, summon, type SummonResult } from './summon.ts';
+import { THRESHOLDS, fogDensity, restLine, summon, type SummonResult } from './summon.ts';
 import { EVIDENCE, headlineNumbers } from './first-screen.ts';
 import { epitaph } from './layout.ts';
 import { cardLine, leadWhy } from './obituary-text.ts';
@@ -12,6 +12,9 @@ import { momentClasses, stampFor, type MomentLevel } from './moment.ts';
 import { MAX_FILE_BYTES, parseDropped, parseGithubSlug, toWebGraveyard } from './your-graveyard.ts';
 import type { Obituary, Tombstone } from '../../src/core/types.ts';
 import { browserAudio, createSound, soundLabel } from './sound.ts';
+import { countTargets, meterModel } from './alive.ts';
+import { cast, countUp, initReveal, prefersReduced } from './motion.ts';
+import { mountHero } from './hero.ts';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -26,6 +29,13 @@ function statCard(value: string, ...label: (Node | string)[]): HTMLElement {
   return h('div', { class: 'stat' }, h('dd', {}, value), h('dt', {}, ...label));
 }
 
+/** A hero number: the final value is the accessible text; a visual copy (aria-hidden) counts up from 0 when it first scrolls into view. */
+function countCard(value: number, ...label: (Node | string)[]): HTMLElement {
+  const visual = h('span', { class: 'count', 'aria-hidden': 'true' }, fmt(value));
+  countUp(visual, value, prefersReduced());
+  return h('div', { class: 'stat reveal' }, h('dd', {}, h('span', { class: 'sr-only' }, fmt(value)), visual), h('dt', {}, ...label));
+}
+
 function ext(href: string, text: string): HTMLElement {
   return h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
 }
@@ -34,13 +44,14 @@ function ext(href: string, text: string): HTMLElement {
 function renderStats(el: HTMLElement, more: HTMLElement, st: SiteStats): void {
   const n = headlineNumbers(st);
   clear(el);
+  const c = countTargets(st);
   el.append(
     h('dl', { class: 'stat-list hero-stats' },
-      statCard(fmt(n.commits), 'commits walked, in ', String(st.repos), ' public repos'),
+      countCard(c.commits, 'commits walked, in ', String(st.repos), ' public repos'),
       n.comebacks === null
-        ? statCard(fmt(st.revivals), 'comebacks found in history')
-        : statCard(fmt(n.comebacks), 'comebacks found; ', fmt(n.confirmedReal), ' confirmed real by a reviewer (', ext(EVIDENCE.labels, 'labels'), ')'),
-      statCard(fmt(n.viaRevert), 'comebacks via Revert, all real (', ext(EVIDENCE.readme, 'README'), ')'),
+        ? countCard(c.comebacks, 'comebacks found in history')
+        : countCard(c.comebacks, 'comebacks found; ', fmt(n.confirmedReal), ' confirmed real by a reviewer (', ext(EVIDENCE.labels, 'labels'), ')'),
+      countCard(c.viaRevert, 'comebacks via Revert, all real (', ext(EVIDENCE.readme, 'README'), ')'),
     ),
   );
   const items: [string, string][] = [
@@ -74,6 +85,19 @@ function leadWhyNode(t: WebTombstone): HTMLElement | null {
   );
 }
 
+/** Game-style similarity bar: track 0 to 100 %, a fill that grows to the value, markers at the real warn and block thresholds, and the same facts as text. */
+function meterNode(hit: SummonResult['hits'][number]): HTMLElement {
+  const m = meterModel(hit.similarity, THRESHOLDS, hit.level);
+  return h('div', { class: 'meter' },
+    h('div', { class: 'meter-track', 'aria-hidden': 'true' },
+      h('div', { class: `meter-fill ${m.fill}`, style: `--to:${m.pct / 100}` }),
+      h('span', { class: 'meter-mark warn', style: `left:${m.warnPct}%`, 'data-pct': String(m.warnPct) }),
+      h('span', { class: 'meter-mark block', style: `left:${m.blockPct}%`, 'data-pct': String(m.blockPct) }),
+    ),
+    h('p', { class: 'meter-text small' }, m.text),
+  );
+}
+
 /** One evidence card: level, %, epitaph, commit, verbatim cause, obituary line. Used in the list and as the lead card beside the graveyard. */
 function ghostCard(repo: RepoEntry, hit: SummonResult['hits'][number], i: number, lead = false): HTMLElement {
   const t = hit.tombstone as unknown as WebTombstone;
@@ -83,6 +107,7 @@ function ghostCard(repo: RepoEntry, hit: SummonResult['hits'][number], i: number
   return h('article', { class: `ghost-card ${hit.level}` },
     h('h3', {},
       h('span', { class: 'badge' }, label), ` Ghost #${i + 1}: ${pct}% similar`),
+    lead ? meterNode(hit) : null,
     h('p', { class: 'meta' }, hit.level === 'block'
       ? 'The Kiro hook would block this write.'
       : 'The Kiro hook would warn about this write.'),
@@ -218,7 +243,7 @@ async function main(): Promise<void> {
     const res = summon(tombs, text);
     clearMoment();
     setFog(res.hits.length);
-    view?.haunt(res.hits.map(x => ({ id: x.tombstone.id, similarity: x.similarity })));
+    view?.haunt(res.hits.map(x => ({ id: x.tombstone.id, similarity: x.similarity, level: x.level })), { onBoo: () => sound.boo() });
     renderHits($('sm-out'), repo, res, text, view!);
     const top = res.hits[0];
     clear($('gy-verdict'));
@@ -237,27 +262,43 @@ async function main(): Promise<void> {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-repo]');
     if (b) void select(b.dataset['repo']!);
   });
-  $('sm-go').addEventListener('click', run);
-  async function demo(): Promise<void> {
-    ($('sm-input') as HTMLTextAreaElement).value = DEMO_SNIPPET;
-    await select(DEMO_REPO);
-    run();
+  /** The summon spell: the ring expands for about 0.6 s while `prep` (loading the sample) runs; then the result appears. A second press during the cast is ignored. */
+  let casting = false;
+  async function spell(from: HTMLElement, prep?: () => Promise<void>): Promise<boolean> {
+    if (casting) return false;
+    casting = true;
+    try {
+      const wait = cast(from, reducedQuery.matches);
+      await prep?.();
+      await wait;
+      run();
+    } finally {
+      casting = false;
+    }
+    return true;
   }
-  $('sm-demo').addEventListener('click', async () => {
-    await demo();
-    $('sm-out').scrollIntoView({ block: 'nearest' });
+  async function demo(from: HTMLElement): Promise<boolean> {
+    return spell(from, async () => {
+      ($('sm-input') as HTMLTextAreaElement).value = DEMO_SNIPPET;
+      await select(DEMO_REPO);
+    });
+  }
+  $('sm-go').addEventListener('click', e => { void spell(e.currentTarget as HTMLElement); });
+  $('sm-demo').addEventListener('click', async e => {
+    if (await demo(e.currentTarget as HTMLElement)) $('sm-out').scrollIntoView({ block: 'nearest' });
   });
   // Hero button: same demo, then the haunted stone (scrolled to by haunt) and the verdict line stay in view.
   const heroDemo = async (e: Event): Promise<void> => {
     e.preventDefault();
-    await demo();
-    $('gy-wrap').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (await demo(e.currentTarget as HTMLElement)) $('gy-wrap').scrollIntoView({ block: 'center', behavior: reducedQuery.matches ? 'auto' : 'smooth' });
   };
   $('hero-demo').addEventListener('click', heroDemo);
   document.querySelector('[data-demo]')?.addEventListener('click', heroDemo);
 
   setupYours();
   await select(repo.name);
+  initReveal(document, reducedQuery.matches);
+  mountHero(() => sound.boo());
 
   /** "Your graveyard": read in the browser with the File API, never stored or sent. */
   function setupYours(): void {

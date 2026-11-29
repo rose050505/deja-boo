@@ -41,12 +41,17 @@ export const SOUND_LEVELS: Record<MomentLevel, { swellHz: number; swellGain: num
   warn: { swellHz: 98, swellGain: 0.09, chimeHz: 1175, chimeGain: 0.035 },
 };
 
+/** The BOO chirp: a soft glide up, a few hundredths of a second long. Quieter than any level sound. */
+export const BOO_CHIRP = { fromHz: 420, toHz: 700, gain: 0.05, length: 0.2 } as const;
+
 export interface Sound {
   enabled(): boolean;
   /** Flip the setting, save it, and return the new state. Call from a click so the browser lets audio start. */
   toggle(): boolean;
   /** Play the sound for a ghost rising; does nothing while off or without Web Audio. Never throws. */
   play(level: MomentLevel): void;
+  /** A short soft "boo" chirp for the BOO bubble; does nothing while off. Never throws. */
+  boo(): void;
 }
 
 /** Opt-in synthesized sound. Invariant: nothing is created or played before the visitor turns it on. */
@@ -90,6 +95,27 @@ export function createSound(storage: StorageLike | null, makeAudio: () => AudioL
         const t = a.currentTime;
         tone(a, 'sine', p.swellHz, p.swellGain, t, 0.55, 1.3);
         tone(a, 'sine', p.chimeHz, p.chimeGain, t + 0.5, 0.02, 0.9);
+      } catch { /* sound is garnish; never break the page */ }
+    },
+    boo() {
+      if (!on) return;
+      const a = audio();
+      if (!a) return;
+      try {
+        void a.resume?.();
+        const t = a.currentTime;
+        const osc = a.createOscillator();
+        const gain = a.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(BOO_CHIRP.fromHz, t);
+        osc.frequency.exponentialRampToValueAtTime(BOO_CHIRP.toHz, t + 0.1);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(BOO_CHIRP.gain, t + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + BOO_CHIRP.length);
+        osc.connect(gain);
+        gain.connect(a.destination);
+        osc.start(t);
+        osc.stop(t + BOO_CHIRP.length + 0.05);
       } catch { /* sound is garnish; never break the page */ }
     },
   };

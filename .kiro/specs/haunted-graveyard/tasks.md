@@ -66,3 +66,16 @@ Each batch ends with `npm test`, `npx tsc --noEmit` and `npm run web:check` gree
   Note: tokens, panels, headings with star rule, stats panel, judges columns, buttons, segmented chips, compact drop zone, evidence cards, editor textarea, dialog, footer, edge tint 0.14, hero scrim kept (retested against the new picture); contrast test extended to every new surface and colour.
 ### [x] Task 32: J5 spec
   Note: REQ-12 I2/I4 rewritten, REQ-13 and the design section added.
+## Batch K: alive
+### [x] Task 33: K1 one SVG ghost component (idle, BOO, block, warn), unique ids, raster ghost removed
+  Note: `ghost.ts` + `ghost.svg` (calm brows and small mouth added as groups, pivot wrappers for arms and eyes); `ghost.webp`, `GHOST_PATH` and the image fallback deleted; tests in `ghost.test.ts` (classes per level, reduced motion, unique ids, BOO is real Cinzel text).
+### [x] Task 34: K2 hero ghost behind the cracked stone, rise + BOO, pointer pupils, button
+  Note: placed by `coverBox` from the computed `object-position`; seen in headless Chrome at 1440x900, 1280x720 and 375x812 (on the stone at all three, hidden during the rise).
+### [x] Task 35: K3 graveyard ghosts (big rises from the stone, small idle, off-screen paused)
+  Note: extents from the new spec, the 1280x720 and 375 arithmetic tests kept; screenshots at 1440, 1280 (reduced motion) and 375 after the demo button.
+### [x] Task 36: K4 reveal, count-up, fireflies, moon glow, parallax, shimmer
+  Note: count-up targets tested against `stats.json`; no reveal hiding without JS or under reduce. Fog parting after a summon left out.
+### [x] Task 37: K5 cast, dust, similarity meter, item-card tooltip, boo chirp
+  Note: meter markers tested against `WARN_THRESHOLD`/`BLOCK_THRESHOLD`; chirp is `sound.boo()`, only when sound is on.
+### [x] Task 38: K6 budget and spec
+  Note: express in headless Chrome: no long tasks on render or scroll (PerformanceObserver `longtask`, empty list); no sideways overflow at 375. REQ-12 I2 and REQ-13 amended, REQ-14 added.

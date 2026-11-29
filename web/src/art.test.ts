@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync, existsSync } from 'node:fs';
-import { BIG_GHOST_H, BIG_GHOST_RISE, BIG_GHOST_SINK, BIG_GHOST_W, CRACKED_STONE, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_H, SMALL_GHOST_SINK, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
+import { BIG_GHOST_GAP, BIG_GHOST_H, BIG_GHOST_RISE, BIG_GHOST_W, CRACKED_STONE, GHOST_HEM_Y, GHOST_TOP_Y, GHOST_VB_H, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_GAP, SMALL_GHOST_H, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
 import { ghostOpacity } from './summon.ts';
 import { GHOST_RISE, layoutStones } from './layout.ts';
 import { centerInView } from './first-screen.ts';
@@ -12,46 +12,29 @@ const html = read('../index.html');
 const view = read('./graveyard-view.ts');
 const sim = fc.double({ min: 0, max: 1, noNaN: true });
 
-describe('big ghost picture', () => {
-  it('is 120 px tall with the ghost.webp aspect ratio (373x400), 112 px wide', () => {
-    expect(BIG_GHOST_H).toBe(120);
-    expect(BIG_GHOST_W).toBe(112);
-    expect(Math.abs(BIG_GHOST_W / BIG_GHOST_H - 373 / 400)).toBeLessThan(0.005);
-    expect(BIG_GHOST_SINK).toBe(20);
+describe('ghost (inline ghost.svg)', () => {
+  it('big ghost is 120 px tall with the ghost.svg aspect (116x112): 124 px wide; small is about 34 px wide', () => {
+    expect([BIG_GHOST_H, BIG_GHOST_W]).toEqual([120, 124]);
+    expect([SMALL_GHOST_W, SMALL_GHOST_H]).toEqual([34, 33]);
   });
-  it('opacity equals ghostOpacity(similarity); the image bottom sinks into the stone; percentage is beside it', () => {
+  it('opacity equals ghostOpacity(similarity); the hem floats just above the stone; the percentage is beside the box', () => {
     fc.assert(fc.property(sim, p => {
-      const g = bigGhostSpec(p);
-      expect(g.opacity).toBe(ghostOpacity(p));
-      expect(g.pct).toBe(`${Math.round(p * 100)}%`);
-      expect(g.y + g.height).toBe(BIG_GHOST_SINK);
-      expect(g.y + g.height).toBeGreaterThan(0);
-      expect(g.pctX).toBe(g.x + g.width + PCT_GAP);
-      expect(g.href.endsWith('art/ghost.webp')).toBe(true);
+      for (const [g, gap, h] of [[bigGhostSpec(p), BIG_GHOST_GAP, BIG_GHOST_H], [smallGhostSpec(p), SMALL_GHOST_GAP, SMALL_GHOST_H]] as const) {
+        expect(g.opacity).toBe(ghostOpacity(p));
+        expect(g.pct).toBe(`${Math.round(p * 100)}%`);
+        const hem = g.y + (GHOST_HEM_Y * h) / GHOST_VB_H;
+        expect(hem).toBeCloseTo(-gap, 6);
+        expect(g.pctX).toBeGreaterThan(g.x + g.width);
+        expect(g).not.toHaveProperty('href');
+      }
     }));
   });
-  it('small ghosts are the same picture at about 34x36 px, opacity = ghostOpacity(similarity), percentage right of the image', () => {
-    expect([SMALL_GHOST_W, SMALL_GHOST_H]).toEqual([34, 36]);
-    fc.assert(fc.property(sim, p => {
-      const g = smallGhostSpec(p);
-      expect(g.opacity).toBe(ghostOpacity(p));
-      expect(g.href.endsWith('art/ghost.webp')).toBe(true);
-      expect([g.width, g.height]).toEqual([SMALL_GHOST_W, SMALL_GHOST_H]);
-      expect(g.y + g.height).toBe(SMALL_GHOST_SINK);
-      expect(g.pctX).toBeGreaterThan(g.x + g.width);
-      expect(g.pct).toBe(`${Math.round(p * 100)}%`);
-    }));
+  it('the page top of the big ghost, bob included, stays inside BIG_GHOST_RISE', () => {
+    const g = bigGhostSpec(1);
+    const top = g.y + (GHOST_TOP_Y * BIG_GHOST_H) / GHOST_VB_H - 3;
+    expect(-top).toBeLessThanOrEqual(BIG_GHOST_RISE);
   });
-  it('the view draws every ghost as an <image> from the spec; the glyph is only a hidden fallback', () => {
-    expect(view).toMatch(/big \? bigGhostSpec\(similarity\) : smallGhostSpec\(similarity\)/);
-    expect(view).toMatch(/class: 'ghost-img', href: g\.href[\s\S]*opacity: g\.opacity/);
-    expect(view).toMatch(/class: 'ghost-fallback'[\s\S]*GHOST_PATH/);
-    expect(view).toContain("'pointer-events': 'none'");
-    expect(view).toMatch(/ghostGlyph\(similarity, box, ghostScale\(index\+\+\)\)/);
-    expect(css).toMatch(/\.ghost \.ghost-fallback \{ display: none; \}/);
-    expect(css).toMatch(/\.ghost\.noimg \.ghost-fallback \{ display: inline; \}/);
-  });
-  it('centring extent covers the stone, the whole picture and the percentage, sized from the image', () => {
+  it('centring extent covers the stone, the ghost box above it and the percentage', () => {
     fc.assert(fc.property(fc.integer({ min: 0, max: 5000 }), fc.integer({ min: 0, max: 5000 }), fc.integer({ min: 16, max: 52 }), (x, y, w) => {
       const box = { x, y, w, h: Math.round(w * 1.3) };
       const e = bigGhostExtent(box);
@@ -63,13 +46,6 @@ describe('big ghost picture', () => {
       expect(e.left).toBeLessThanOrEqual(x);
       expect(e.right).toBeGreaterThanOrEqual(x + w);
     }));
-  });
-  it('the extent is built from the 112x120 picture with 20 px sunk: 100 px above the stone, 112 + 8 + 60 px wide', () => {
-    const e = bigGhostExtent({ x: 1000, y: 300, w: 40, h: 52 });
-    expect(e.top).toBe(200);
-    expect(e.bottom).toBe(352);
-    expect(e.left).toBe(1020 - 56);
-    expect(e.right).toBe(1020 + 56 + 8 + 60);
   });
   it('1280x720 and 375x812: the ghost, stone and percentage fit and are inside the view after centring', () => {
     const box = { x: 1200, y: 400, w: 52, h: 68 };
@@ -84,15 +60,21 @@ describe('big ghost picture', () => {
       expect(48 + e.bottom - top).toBeLessThanOrEqual(ch);
     }
   });
-  it('the layout leaves room above the first row for the whole picture', () => {
+  it('the layout leaves room above the first row for the whole ghost', () => {
     expect(GHOST_RISE).toBeGreaterThanOrEqual(BIG_GHOST_RISE);
     const l = layoutStones([{ id: 'a', path: 'a.ts', buriedAt: '2020-01-01T00:00:00Z', causeOfDeath: 'x', lines: ['a'] }]);
     expect(Math.min(...l.stones.map(s => s.y))).toBeGreaterThanOrEqual(BIG_GHOST_RISE);
   });
-  it('the percentage text and the rise animation stay in CSS/markup (text does not depend on the image)', () => {
+  it('the view mounts the inline svg (no image, no glyph fallback); the raster ghost and GHOST_PATH are gone', () => {
+    expect(view).toMatch(/mountGhost\(anim,/);
+    expect(view).not.toMatch(/ghost\.webp|GHOST_PATH|ghost-fallback|ghost-img|noimg/);
+    expect(css).not.toMatch(/ghost-fallback|ghost-img|noimg/);
+    expect(existsSync(new URL('../public/art/ghost.webp', import.meta.url))).toBe(false);
+    expect(existsSync(new URL('../public/art/ghost.svg', import.meta.url))).toBe(true);
+  });
+  it('the percentage stays in the markup (text does not depend on the drawing)', () => {
     expect(css).toMatch(/\.ghost-pct\.big/);
-    expect(css).toMatch(/\.ghost \{ animation: ghost-rise/);
-    expect(css).toMatch(/\.ghost\.big \.ghost-img \{ filter: drop-shadow/);
+    expect(view).toMatch(/class: big \? 'ghost-pct big' : 'ghost-pct'/);
   });
 });
 
@@ -136,8 +118,8 @@ describe('tombstone sprites', () => {
 
 describe('artwork wiring', () => {
   it('every artwork file exists and are referenced through the base path, never an external URL', () => {
-    for (const f of ['hero.webp', 'hero-800.webp', 'ghost.webp', 'horizon.webp', 'stone-round.webp', 'stone-gothic.webp', 'stone-cross.webp', 'stone-scroll.webp', 'stone-cracked.webp']) expect(existsSync(new URL(`../public/art/${f}`, import.meta.url))).toBe(true);
-    expect(artUrl('ghost.webp')).toMatch(/art\/ghost\.webp$/);
+    for (const f of ['hero.webp', 'hero-800.webp', 'ghost.svg', 'horizon.webp', 'stone-round.webp', 'stone-gothic.webp', 'stone-cross.webp', 'stone-scroll.webp', 'stone-cracked.webp']) expect(existsSync(new URL(`../public/art/${f}`, import.meta.url))).toBe(true);
+    expect(artUrl('stone-round.webp')).toMatch(/art\/stone-round\.webp$/);
     for (const text of [css, html, view]) expect(text).not.toMatch(/https?:\/\/[^"')\s]*\.webp/);
   });
   it('hero is a decorative picture with explicit size, high priority, a 800 px variant and preload', () => {

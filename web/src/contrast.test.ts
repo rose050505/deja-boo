@@ -52,8 +52,8 @@ describe('palette contrast (WCAG AA)', () => {
   const navy = rgb(vars['navy']!);
   const textOnPicture = ['bone', 'mist', 'ecto'];
   // Wide screens: a left-to-right scrim, navy `peak` up to `plateau` % of the width, then fading to 0 at `zero` %. Only the headline, subline and buttons sit on it,
-  // inside `.hero { max-width: N% }`. The picture's left part: smoothed brightest about rgb(97, 124, 128); the single brightest pixel there is rgb(147, 170, 182).
-  const heroLeft: [string, Rgb][] = [['smoothed brightest', [97, 124, 128]], ['brightest pixel', [147, 170, 182]]];
+  // inside `.hero { max-width: N% }`. The picture's left part: smoothed brightest about rgb(115, 140, 139); the single brightest pixel there is rgb(153, 173, 197).
+  const heroLeft: [string, Rgb][] = [['smoothed brightest', [115, 140, 139]], ['brightest pixel', [153, 173, 197]]];
   const scrim = css.match(/\.sky-scrim \{[^}]*?linear-gradient\(90deg, rgba\(11, 16, 32, ([0-9.]+)\) 0, rgba\(11, 16, 32, \1\) ([0-9.]+)%, rgba\(11, 16, 32, 0\) ([0-9.]+)%\)/);
   const peak = Number(scrim?.[1]), plateau = Number(scrim?.[2]), zero = Number(scrim?.[3]);
   const textWidth = Number(css.match(/\.hero \{[^}]*?max-width: ([0-9.]+)%/)?.[1]);
@@ -146,5 +146,16 @@ describe('palette contrast (WCAG AA)', () => {
     expect(css).toMatch(/--col: 1200px/);
     expect(css).toMatch(/border-radius: 14px;\n  box-shadow: 0 0 0 1px var\(--hair\), inset 0 1px 0 rgba\(255, 255, 255, 0\.04\), 0 12px 32px rgba\(0, 0, 0, 0\.35\)/);
     expect(css).toMatch(/--hair: rgba\(232, 226, 208, 0\.12\)/);
+  });
+
+  // Batch K: alive. Meter fill and marks sit on the inset track; the BOO bubble is navy on bone; the REVERT badge is white on blood; labels are mist on the card.
+  it('meter: ecto and blood fills and the bone marks on the inset track >= 3:1; mark labels mist on the card >= 4.5:1', () => {
+    for (const fg of ['ecto', 'blood', 'bone']) expect(ratio(vars[fg]!, vars['inset']!)).toBeGreaterThanOrEqual(3);
+    for (const bg of ['surfa', 'surfb']) expect(ratio(vars['mist']!, vars[bg]!)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('BOO bubble text navy on bone >= 4.5:1; REVERT badge white on blood >= 4.5:1', () => {
+    expect(ratio(vars['navy']!, vars['bone']!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio('#ffffff', vars['blood']!)).toBeGreaterThanOrEqual(4.5);
+    expect(css).toMatch(/\.tip-badge \{[^}]*background: var\(--blood\); color: #ffffff/);
   });
 });
