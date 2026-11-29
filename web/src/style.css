@@ -35,36 +35,42 @@ h1, h2, .brand { font-family: "Cinzel", Georgia, "Times New Roman", serif; lette
 .skip { position: absolute; left: -999px; top: 0; background: var(--bone); color: var(--navy); padding: 0.5rem 1rem; z-index: 10; }
 .skip:focus { left: 0; }
 
-.sky { position: absolute; top: 0; left: 0; right: 0; height: 640px; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(var(--skytop), var(--sky) 55%, var(--navy)); }
+/* Batch I (r21): the first block is a stage. On wide screens the hero picture fills it and only the left text sits on a navy scrim; below 800 px the picture is a band on top and the text follows on navy. */
+.stage { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: clamp(380px, 52vh, 500px); }
+.sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(var(--skytop), var(--sky) 55%, var(--navy)); }
 .sky svg { display: block; }
 .sky > svg { position: absolute; inset: 0; }
 .sky .stars circle { fill: var(--bone); opacity: 0.7; }
 .sky .stars.b circle { opacity: 0.5; }
-/* Batch I: the hero picture (AI-generated, docs/art/README.md) sits under a scrim so the text keeps AA. If it fails to load, .no-art is set and the gradient above shows as before. */
+/* The picture is AI-generated (docs/art/README.md). If it fails to load, .no-art is set and the gradient above shows as before. */
 .sky-art, .sky-art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.sky-art img { object-fit: cover; object-position: right top; }
+.sky-art img { object-fit: cover; object-position: 100% 30%; }
 .sky-scrim { position: absolute; inset: 0; background:
-  linear-gradient(rgba(11, 16, 32, 0.8) 0, rgba(11, 16, 32, 0.8) 3.5rem, rgba(11, 16, 32, 0) 8rem),
-  linear-gradient(rgba(11, 16, 32, 0) 62%, var(--navy) 100%),
-  linear-gradient(rgba(11, 16, 32, 0.85), rgba(11, 16, 32, 0.85)); }
-@media (min-width: 1300px) {
-  .sky-scrim { background:
-    linear-gradient(rgba(11, 16, 32, 0.8) 0, rgba(11, 16, 32, 0.8) 3.5rem, rgba(11, 16, 32, 0) 8rem),
-    linear-gradient(rgba(11, 16, 32, 0) 62%, var(--navy) 100%),
-    linear-gradient(90deg, rgba(11, 16, 32, 0.85) 0, rgba(11, 16, 32, 0.85) 47rem, rgba(11, 16, 32, 0) 62rem); }
-}
-@media (max-width: 799px) { .sky-art img { object-position: 70% top; } }
+  linear-gradient(rgba(11, 16, 32, 0) calc(100% - 3rem), var(--navy) 100%),
+  linear-gradient(90deg, rgba(11, 16, 32, 0.9) 0, rgba(11, 16, 32, 0.9) 40%, rgba(11, 16, 32, 0) 55%); }
 .sky.no-art .sky-art, .sky.no-art .sky-scrim { display: none; }
 .sky:not(.no-art) .moon { display: none; }
-.sky:not(.no-art) .stars.b circle:nth-child(n+4) { display: none; }
-@media (max-width: 799px) { .sky .moon { display: none; } }
-.top, .intro { position: relative; z-index: 1; }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.2rem; padding: 1rem 1.5rem 0; }
-.brand { margin: 0; font-weight: 700; font-size: 1.4rem; }
-.links { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; margin: 0; }
-.intro { padding: 0.5rem 1.5rem 1.5rem; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-.hero h1 { font-size: clamp(1.5rem, 3.6vw, 2.5rem); line-height: 1.2; margin: 0.5rem 0 0.6rem; max-width: 26ch; overflow-wrap: break-word; font-weight: 700; }
-.sub { margin: 0 0 0.4rem; color: var(--mist); font-size: 1.1rem; max-width: 52ch; }
+.sky:not(.no-art) .stars.b circle, .sky:not(.no-art) .stars circle:nth-child(n+5) { display: none; }
+.top, .hero, .intro { position: relative; z-index: 1; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1.2rem; padding: 0.75rem 1.5rem 0; min-height: 3.5rem; }
+.brand { margin: 0; font-weight: 700; font-size: 1.4rem; text-shadow: 0 1px 4px var(--navy); }
+.links { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; margin: 0; padding: 0.25rem 0.9rem; border-radius: 999px; background: rgba(11, 16, 32, 0.85); text-shadow: 0 1px 3px var(--navy); }
+.intro { padding: 1rem 1.5rem 1.5rem; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.hero { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; max-width: 42%; padding: 0 0 1.5rem 1.5rem; }
+.hero h1 { font-size: clamp(1.35rem, 2.6vw, 2.5rem); line-height: 1.2; margin: 0 0 0.6rem; max-width: 26ch; overflow-wrap: break-word; font-weight: 700; text-shadow: 0 1px 6px var(--navy); }
+@media (max-width: 799px) {
+  .stage { display: block; min-height: 0; }
+  .sky { position: relative; inset: auto; aspect-ratio: 16 / 9; }
+  .sky-art img { object-position: 70% top; }
+  .sky-scrim { background: linear-gradient(rgba(11, 16, 32, 0) calc(100% - 3rem), var(--navy) 100%); }
+  .sky .moon { display: none; }
+  .top { padding-top: 0.5rem; }
+  .links { background: none; padding: 0; text-shadow: none; }
+  .hero { max-width: none; padding: 0.5rem 1.5rem 0; }
+  .hero h1 { font-size: clamp(1.5rem, 6vw, 2rem); }
+  .intro { padding-top: 1rem; }
+}
+.sub { margin: 0 0 0.6rem; color: var(--mist); font-size: clamp(1rem, 1.3vw, 1.1rem); max-width: 52ch; text-shadow: 0 1px 4px var(--navy); }
 .hero .row { align-items: center; margin-bottom: 0; }
 .btn-link { padding: 0.35rem 0.4rem; }
 .stats { padding: 0; background: none; border: 0; border-radius: 0; }

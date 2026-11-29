@@ -51,22 +51,44 @@ describe('palette contrast (WCAG AA)', () => {
   const alphaOf = (re: RegExp): number => Number(css.match(re)?.[1]);
   const navy = rgb(vars['navy']!);
   const textOnPicture = ['bone', 'mist', 'ecto'];
-  // Left 55 % of hero.webp: brightest area about rgb(96, 115, 113) (owner's estimate); the single brightest pixel there is rgb(165, 178, 194).
+  // Wide screens: a left-to-right scrim, navy `peak` up to `plateau` % of the width, then fading to 0 at `zero` %. Only the headline, subline and buttons sit on it,
+  // inside `.hero { max-width: N% }`. The picture's left part: smoothed brightest about rgb(96, 115, 113); the single brightest pixel there is rgb(165, 178, 194).
   const heroLeft: [string, Rgb][] = [['smoothed brightest', [96, 115, 113]], ['brightest pixel', [165, 178, 194]]];
-  const scrimAlpha = alphaOf(/\.sky-scrim \{[^}]*?background:\s*[^}]*?linear-gradient\(rgba\(11, 16, 32, ([0-9.]+)\), rgba\(11, 16, 32, \1\)\)/);
-  it('hero scrim is at least 0.85 opaque navy where the text is', () => expect(scrimAlpha).toBeGreaterThanOrEqual(0.85));
+  const scrim = css.match(/\.sky-scrim \{[^}]*?linear-gradient\(90deg, rgba\(11, 16, 32, ([0-9.]+)\) 0, rgba\(11, 16, 32, \1\) ([0-9.]+)%, rgba\(11, 16, 32, 0\) ([0-9.]+)%\)/);
+  const peak = Number(scrim?.[1]), plateau = Number(scrim?.[2]), zero = Number(scrim?.[3]);
+  const textWidth = Number(css.match(/\.hero \{[^}]*?max-width: ([0-9.]+)%/)?.[1]);
+  /** Scrim alpha at `x` % of the stage width. */
+  const alphaAt = (x: number): number => (x <= plateau ? peak : x >= zero ? 0 : (peak * (zero - x)) / (zero - plateau));
+  it('scrim is navy 0.9 at the left edge and gone by 50 to 55 % of the width, so the right half is undimmed', () => {
+    expect(peak).toBeGreaterThanOrEqual(0.9);
+    expect(zero).toBeGreaterThanOrEqual(50);
+    expect(zero).toBeLessThanOrEqual(55);
+    expect(alphaAt(50)).toBeLessThanOrEqual(0.35);
+  });
+  it('the hero text block ends before the scrim has faded below 0.7', () => {
+    expect(textWidth).toBeGreaterThan(0);
+    expect(alphaAt(textWidth)).toBeGreaterThanOrEqual(0.7);
+  });
   for (const [label, px] of heroLeft) {
     for (const fg of textOnPicture) {
-      it(`hero text ${fg} on scrim 0.85 over the ${label} of the picture (${px}) >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, scrimAlpha, px)))).toBeGreaterThanOrEqual(4.5));
+      it(`hero text ${fg} at the right end of the text block (scrim ${alphaAt(textWidth).toFixed(2)}) over the ${label} of the picture (${px}) >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, alphaAt(textWidth), px)))).toBeGreaterThanOrEqual(4.5));
+      it(`hero text ${fg} on the full scrim over the ${label} (${px}) >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, peak, px)))).toBeGreaterThanOrEqual(4.5));
     }
   }
-  // Where the left-to-right scrim has faded to 0.6 (right end of the headline), the picture is still the left-55 % worst case.
-  for (const fg of textOnPicture) it(`hero text ${fg} on scrim 0.6 over rgb(96, 115, 113) >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, 0.6, [96, 115, 113])))).toBeGreaterThanOrEqual(4.5));
-  // Below 1300 px the scrim is uniform, so text can sit over the moon (brightest pixel rgb(236, 251, 253) in hero-800.webp).
-  for (const fg of textOnPicture) it(`hero text ${fg} on the uniform scrim over the moon >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, scrimAlpha, [236, 251, 253])))).toBeGreaterThanOrEqual(4.5));
-  // Header links sit under the top scrim (0.8 over the brightest pixel in the top 9 % of the picture, rgb(172, 185, 199)).
-  const topAlpha = alphaOf(/\.sky-scrim \{[^}]*?background:\s*linear-gradient\(rgba\(11, 16, 32, ([0-9.]+)\) 0/);
-  for (const fg of textOnPicture) it(`header text ${fg} on the top scrim over the brightest top pixel >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, topAlpha, [172, 185, 199])))).toBeGreaterThanOrEqual(4.5));
+  // Header links sit on the picture at the top right (the moon is there: brightest pixel rgb(236, 251, 253)) with their own slim navy backing; the brand sits on the left scrim.
+  const linksAlpha = alphaOf(/\.links \{[^}]*?background: rgba\(11, 16, 32, ([0-9.]+)\)/);
+  for (const [label, px] of [['top strip', [172, 185, 199]], ['moon', [236, 251, 253]]] as [string, Rgb][]) {
+    for (const fg of textOnPicture) it(`header link ${fg} on its 0.85 backing over the ${label} (${px}) >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, linksAlpha, px)))).toBeGreaterThanOrEqual(4.5));
+  }
+  it('header link backing is a slim pill behind the links only, not a band across the whole width', () => {
+    expect(linksAlpha).toBeGreaterThanOrEqual(0.85);
+    expect(css).toMatch(/\.links \{[^}]*?border-radius: 999px/);
+  });
+  it('below 800 px no text sits on the picture (band, then text on navy)', () => {
+    const narrow = css.match(/@media \(max-width: 799px\) \{\n  \.stage \{ display: block[\s\S]*?\n\}\n/)?.[0] ?? '';
+    expect(narrow).toMatch(/\.sky \{ position: relative;[^}]*aspect-ratio: 16 \/ 9/);
+    expect(narrow).toMatch(/\.hero \{ max-width: none/);
+  });
   // horizon.webp behind the graveyard: brightest area about rgb(67, 73, 81) (owner's estimate), single brightest pixel rgb(109, 117, 125), under a 0.5 navy veil.
   const veil = alphaOf(/\.gy-wrap \{[^}]*?linear-gradient\(rgba\(11, 16, 32, ([0-9.]+)\), rgba\(11, 16, 32, \1\)\)/);
   it('the horizon veil exists', () => expect(veil).toBeGreaterThan(0));
