@@ -1,0 +1,36 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Line 74 is the property test; the issue is `bigGhostExtent` probably.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The second error is on line 77 but my sed targeted the wrong line (the edit didn't land).
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: Completed
+Both type errors were in the tests, so I fixed them there and left the signatures alone. In `art.test.ts` I removed an unused second `fc.property` arbitrary, and in `web-fixes.test.ts` I typed `fc.constantFrom<'warn' | 'block'>`.
+
+`npm test`, `npx tsc --noEmit`, `npm run web:check`, `npm run build` and `DEJA_BOO_BASE=/deja-boo/ npm run web:build` all exit 0. I committed the fix locally with a message ending in "(Kiro CLI)", without pushing and without `git stash`. I'll include `web:check` in my checks from now on. The two untracked `docs/kiro-runs/r30_*` files were already there and I left them alone.
