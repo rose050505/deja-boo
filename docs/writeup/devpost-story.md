@@ -27,6 +27,8 @@ Déjà Boo turns git history into a **graveyard** and guards it.
    - the **cause of death**: the commit message verbatim, plus linked issues and PRs. When history records no reason, it says so instead of guessing.
    - an optional **obituary** (`deja-boo obituary`): the opening text of the pull request or linked issue behind the death commit, quoted verbatim from GitHub. Reverts rarely explain themselves in the commit; with obituaries, Reverts that carry a written reason went from 37 to 57 of 71 in our 6 repos.
 
+   When it finishes, `index` lists the code that already came back in that repository's own history, so you see what it found before writing any hook.
+
    These do **not** count as deaths: moves, reformatting, short-lived churn, and code that is still alive at HEAD (except Reverts).
 2. **Watch.** Two Kiro hooks guard every change.
    - A `PreToolUse` hook checks each file write before it lands.
@@ -37,8 +39,9 @@ Déjà Boo turns git history into a **graveyard** and guards it.
    - The agent reads the full tombstone through the **Déjà Boo MCP server**.
    - Then it either takes another path, or, if the reason no longer applies, writes `deja-boo: checked <id>` next to the code and explains why. The decision leaves a trail in the code.
 4. **See.** The **haunted graveyard** web app draws 6 repositories' graveyards over time. Revert deaths get cracked stones.
+   - Press **Paste what Kiro wrote**: the code Kiro wrote in our requests test is checked against the real requests graveyard. A ghost rises from the 2020 Revert stone with BLOCKED, 95% similarity, the commit and the reason quoted from PR #5353.
    - Click a stone to read the deleted lines and the commit.
-   - Paste a snippet and the same matcher checks it against these graveyards in your browser. If the code has died there before, its stone shakes and a ghost rises with the evidence. For your own repository, use the CLI.
+   - Paste a snippet and the same matcher checks it in your browser. For your own repository, run `deja-boo index` and open the `.deja-boo/graveyard.json` it writes on the page. The file is read in your browser and never uploaded.
 
 Déjà Boo ships as a **Kiro Power**: an MCP server, the skill *check-before-resurrecting*, and copy-ready guard hooks. It also includes a `graveyard-keeper` custom agent that reviews a branch before merge.
 
