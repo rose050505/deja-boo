@@ -73,7 +73,7 @@ describe('block needs a reason', () => {
     expect(warnReason({ ...bare, links: [{ type: 'pr', ref: '1', url: 'https://github.com/a/b/pull/1' }] }, 0.9, 'warn', THRESHOLDS)).toBeNull();
   });
   it('property: non-null only for a warn at or above the block threshold', () => {
-    fc.assert(fc.property(fc.double({ min: 0, max: 1, noNaN: true }), fc.constantFrom('warn', 'block'), (sim, level) => {
+    fc.assert(fc.property(fc.double({ min: 0, max: 1, noNaN: true }), fc.constantFrom<'warn' | 'block'>('warn', 'block'), (sim, level) => {
       const r = warnReason(bare, sim, level, THRESHOLDS);
       return r === null || (level === 'warn' && sim >= THRESHOLDS.block);
     }));

@@ -71,7 +71,7 @@ describe('ghost (inline ghost.svg)', () => {
     expect(pctSide(10, 2600, 100)).toBe('right');
   });
   it('property: the left percentage lies left of the ghost box and inside the extent; the right one lies right of it', () => {
-    fc.assert(fc.property(sim, fc.integer({ min: 200, max: 2500 }), p => {
+    fc.assert(fc.property(sim, p => {
       const l = bigGhostSpec(p, 'left');
       const r = bigGhostSpec(p, 'right');
       expect(l.pctAnchor).toBe('end');
