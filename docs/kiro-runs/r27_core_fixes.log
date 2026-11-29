@@ -1,0 +1,358 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by looking at the repo state.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Add integration tests.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now write the guard-paths tests.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All of A–D is done and committed in two commits (`ce201a3` code, `1ed828c` data). `npm test` does not pass: one test fails, and I left it failing on purpose.
+
+## Failing test
+`web/src/first-screen.test.ts` ("match the README Why-it-matters line") checks README.md against `stats.json`. The data now says 36 comebacks and 10 via Revert, and README still says 26 and 7. I didn't edit README or loosen the test, so it will pass once you update README and `CONFIRMED_REAL` after labelling. The other 848 tests pass, and I ran the suite twice with the same result. `npx tsc --noEmit`, `npx tsc -p web --noEmit`, `npm run build` and `npm run web:build` pass.
+
+## Before and after
+"Before" is the previous miner run on the same clones at the same heads. It reproduces the published numbers exactly.
+
+| | before | after |
+|---|---:|---:|
+| Commits walked | 19,908 | 19,908 |
+| Tombstones | 5,146 | 7,575 |
+| Alive at HEAD | 354 | 518 |
+| Listed on the page | 4,795 | 7,060 |
+| Reverts | 71 | 94 |
+| Reverts with a link in the commit message | 37 | 44 |
+| Reverts with a link or obituary text | 57 | 66 |
+| Comeback records (all / listed) | 29 / 22 | 64 / 52 |
+| Comeback events (all / listed) | 26 / 20 | 36 / 27 |
+| Comeback events via Revert (all / listed) | 7 / 7 | 10 / 9 |
+| express listed | 1,134 | 1,637 |
+| requests listed | 570 | 841 |
+
+- **Tombstone ids:** no earlier id was lost. Of the 2,429 new ids, 789 come from deleted files and 1,640 are other blocks, mostly later blocks of a hunk.
+- **Demo stone:** `a36a5b61…` is unchanged and still blocks the demo snippet at 0.9545. A new test checks this when the requests clone is present.
+- **Matching numbers:** the false-alarm count on unrelated pairs is 0 of 2,936, as before. Ordinary-write alarms went from 3 of 485 to 7 of 468. The two samples are different commits, so that rise isn't like-for-like. One of the alarms is the real 2023 re-landing, requests 26bea1e4.
+- **Re-added code found:** 14 of 21 known re-additions before, 15 of 21 now.
+- **Published eval doesn't reproduce:** the published `research/matching-eval.md` section 10 numbers (1,745 tombstones, 504 writes) don't reproduce from the previous miner either (1,738 and 485), and I don't know why. The report compares before and after from my re-run, not from the published text.
+- **Labelling:** the 41 comeback records not in the label files are listed in `research/results/remine-1129.md` with id, repo, path, death and revival commits and dates, and whether they came via Revert. I labelled none. No labelled record disappeared. Nine comeback events are unlabelled, three of them via Revert (flask b89af663, requests 0dd47525 and 90fee087).
+
+## Exit codes for a corrupt graveyard
+The message is always `deja-boo: graveyard corrupt (<reason>); run deja-boo index`.
+- **`check`:** exit 3, the same code as "no graveyard".
+- **Write hook:** exit 1, the code the hook protocol shows to the user without blocking. I kept 1 as you said. You noted exit 1 doesn't reach the agent, so a corrupt graveyard still doesn't stop a write.
+- **Stop hook:** exit 0 with the line on stderr.
+- **MCP:** an error result carrying the line.
+
+## Not done or open
+- **Express index time:** it went from 13.6 s to 30 s because of the extra tombstones. That is still under the 60 s target.
+- **Power MCP config:** `power/mcp.json` still starts the server through `npx`. Only the hooks got the local-first lookup.
+- **Windows:** the Power hook command needs `sh`, so on Windows it needs WSL or Git Bash.
+- **Eval scripts not re-run:** I didn't re-run `label-containment.mjs` or `revival-margin.mjs`, because they need graveyards from a different setup and only set thresholds.
+- **Left untracked:** the two `docs/kiro-runs/r27_*` files were already untracked and I didn't touch them.
+
+Spec tasks are ticked in graveyard-miner (A and D) and revenant-watch (B and C). `deja-boo try` on the real requests clone replayed the 2025 `Revert caching a default SSLContext` and blocked it, with its obituary. `power/README.md` has the recommended install.
