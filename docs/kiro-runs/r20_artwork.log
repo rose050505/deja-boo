@@ -1,0 +1,154 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start with the art README, then look at the web code.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I2, I3 and I5 are in, along with the I6 spec amendment. I1 and I4 are in code but not checked in a browser, and the Chrome checks and express numbers you asked for were not run. The commit is `dc4517c`, not pushed. `npm test` (727 tests), `npx tsc --noEmit`, `npm run web:check`, `npm run build` and `npm run web:build` all pass. The Pages build writes `/deja-boo/art/…` in the HTML, CSS and JS.
+
+**Chrome was blocked.** The installed Google Chrome has a managed policy that blocks every URL not on an allowlist. Opening `http://127.0.0.1:5199/` returned `ERR_BLOCKED_BY_ADMINISTRATOR`. I did not work around it, for example with another browser binary. So I did no run at 1440×900, 1280×720 or 375×812 and no demo-button check. I also took no express long-task or scroll measurements. Tasks 22–25 (I1–I4) are left unticked in `tasks.md` for that reason. Please run the 375 px overflow check.
+
+**What I changed**
+- **Hero (I1):** the `.sky` now holds a `<picture>`. It serves `hero-800.webp` below 800 px, and the `<img>` has `alt=""` plus explicit width and height. Preload links carry `fetchpriority="high"` and a `media` condition for each size.
+  - **Scrim:** from 1300 px up it is navy 0.85 to 47rem, fading to 0 at 62rem. Below 1300 px it is uniform 0.85. A header band (0.8) and a bottom fade to `--navy` sit on top of both.
+  - **Moon and stars:** the CSS moon is hidden while the picture shows. The stars that would land on the moon and tree are hidden too.
+  - **Fallback:** `onerror` sets `.no-art`, which hides the picture and scrim so the old gradient shows.
+- **Big ghost (I2):** the strongest hit now uses an SVG `<image>` of `ghost.webp`, 75×140 px, with 24 px of its tail sunk into the stone and an ecto drop-shadow. Opacity is `ghostOpacity(similarity)`. The percentage, rise animation, last-drawn layer and no-pointer-events layer are kept. Small ghosts keep the glyph. `art.ts` holds the sizes and the centring extent. `GHOST_RISE` in `layout.ts` went from 52 to 120, which shifts every stone down by 68 px.
+- **Horizon (I3):** `.gy-wrap` gets `horizon.webp` as a bottom-anchored `cover` background under the star dots and fog. It sits behind a 0.5 navy veil.
+- **Texture (I4):** one shared 128 px `<pattern>` and one extra non-interactive path per stone at opacity 0.3, only on stones 28 px wide or more. That is 382 of express's 1,134 stones. The threshold is a guess, because I did not measure it.
+- **Spec (I6):** G2 is amended, REQ-12 is added to `requirements.md`, and an Artwork section to `design.md`. `tasks.md` has tasks 22–27, with I5 and I6 ticked.
+- **Tests:** new contrast pairs and `web/src/art.test.ts`. The tests cover:
+  - the big ghost's image, opacity and percentage position, with the glyph kept for the others;
+  - the centring extent, including a 1280×720 and a 375×812 case done as arithmetic;
+  - the base-path URLs and the fallback wiring.
+
+**Contrast findings**
+- At your worst case rgb(96,115,113), all three text colours pass AA under the 0.85 scrim, so I also tested the picture's single brightest pixels. The test also checks the moon at rgb(236,251,253) under the uniform scrim, and the header band over the brightest top pixel.
+- The horizon's brightest area, rgb(67,73,81), would give `--mist` only 4.36:1 with no veil. Its brightest single pixel is rgb(109,117,125). With the 0.5 veil, `--mist` passes AA on both.
+
+**Left out or open**
+- **Stone behind scrim:** between roughly 800 and 1300 px the uniform scrim covers the cracked stone in the picture. Above 1300 px it is only partly dimmed. I chose this because the headline can reach about 47rem and could otherwise sit on the moon. Whether the stone reads well is a visual call.
+- **Panels over the picture:** the stats and judges panels are opaque and full width, so they may cover the lower part of the picture.
+- **Fallback look:** the 0.35 → 0.5 horizon veil also darkens the plain gradient when the horizon image fails to load. The difference is slight.
+- **G1 wording:** G1 still says "3 to 4 times today's glyph". I left it, because REQ-12 I2 now defines the big ghost.
+- **Untouched:** `og.jpg`, the README, `docs/writeup/` and the untracked `docs/kiro-runs/r20_artwork.log`. One property test in `src/core/obituary.test.ts` failed once on a full run and passed on the next. I did not touch that file.
