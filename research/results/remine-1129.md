@@ -1,5 +1,7 @@
 # Re-mine after the pre-submission fixes (2026-11-29)
 
+> **Update after this run (2026-11-29, reviewer).** This report is Kiro's output from run r27, kept as written. Since then: the 9 unlabelled comeback events were labelled by a second, separate AI reviewer (labels appended to `research/labels/revivals-new-hand.jsonl` with a `labeller` field), so the counts are 36 events: 24 real, 3 ambiguous, 9 false; via Revert 10: 8 real, 2 false. README, `CONFIRMED_REAL` (24) and the test were updated in r29, and `npm test` passes. Where this report says "to label by hand", read "to label one by one"; no human labelled them.
+
 Run: Kiro CLI, core fixes (miner diff parser, guard paths, `deja-boo try`). Nothing here is hand-labelled; the labels in `research/labels/` were not changed, and no comeback below was labelled by me.
 
 **Setup.** The 6 research clones in `../probe/repos/` at the same heads as before: axios 9f0f4ddf, httpie/cli 5b604c3, express 43fca52d, flask 49943b5a, got c196ad0, requests 3c7baaa0 (verified with `git rev-parse`). Each was indexed with `node dist/cli/main.js index <clone>` (default settings). Each clone's `.deja-boo/obituaries.json` was kept (checked by md5 before and after) and no network call was made. Then `npm run web:data -- <the 6 clones>` rebuilt `web/public/graveyards/*.json` and `web/public/stats.json`.

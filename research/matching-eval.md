@@ -67,7 +67,7 @@ A tombstone counts as alive at HEAD when at least 80% of its fingerprint occurs 
 | flask | 1,837 | 60 (3%) |
 | **total** | **7,094** | **581 (8%)** |
 
-**Result:** a guard that warns on code that still exists in the repo is wrong by definition. The candidates in the table above *are* live code, so every alarm there is a tombstone that resembles code still in the tree. All 8 alarms we opened by hand were reformat, refactor or move cases.
+**Result:** a guard that warns on code that still exists in the repo is wrong by definition. The candidates in the table above *are* live code, so every alarm there is a tombstone that resembles code still in the tree. All 8 alarms the AI reviewer opened one by one were reformat, refactor or move cases.
 
 ## 4. The demo scene
 
@@ -118,7 +118,7 @@ Command, per clone (the reviewer's clones in `probe/repos`, at axios 9f0f4ddf, h
 | requests | 4,884 | 589 → 585 | 16 → 16 | 5 → 5 | 3 → 3 | 205 → 205 |
 | **total** | **19,908** | **5,169 → 5,146** | **364 → 354** | **32 → 26** | **7 → 7** | |
 
-A comeback is one commit (one patch), however many tombstones it brings back: the fixes-5 miner writes 29 revival records for the 26 comebacks, plus 2 merge-conflict records that are excluded as before. **Of the 26 comebacks, 20 are confirmed real by hand** (labels in `research/labels/`: the reviewer's 50 and 14 rows, and the 21 independently found re-additions), 2 are ambiguous, 4 are false, and none is unlabelled; **all 7 via Revert are real**. Before fixes 5 the same count was 32 comebacks, 20 real, 2 ambiguous, 10 false (`research/results/event-labels-fixes4.txt`, `event-labels-fixes5.txt`). The earlier version of this section and the README said 6 via Revert; the stats of the fixes-4 miner also count 7 (requests has 3, not 2), so the table is corrected here.
+A comeback is one commit (one patch), however many tombstones it brings back: the fixes-5 miner writes 29 revival records for the 26 comebacks, plus 2 merge-conflict records that are excluded as before. **Of the 26 comebacks, 20 are confirmed real one by one by the AI reviewer** (labels in `research/labels/`: the reviewer's 50 and 14 rows, and the 21 independently found re-additions), 2 are ambiguous, 4 are false, and none is unlabelled; **all 7 via Revert are real**. Before fixes 5 the same count was 32 comebacks, 20 real, 2 ambiguous, 10 false (`research/results/event-labels-fixes4.txt`, `event-labels-fixes5.txt`). The earlier version of this section and the README said 6 via Revert; the stats of the fixes-4 miner also count 7 (requests has 3, not 2), so the table is corrected here.
 
 The web app lists 4,795 of the 5,146 tombstones: the alive-at-HEAD ones are not watched and not shown, unless their cause of death is a Revert. Its stats strip counts the comebacks of the listed tombstones (20, 7 via Revert) and says that counting all tombstones gives 26. `npm run web:data` re-attached the obituaries already fetched (`<clone>/.deja-boo/obituaries.json`, no new requests); 4 tombstones that carried one are gone with the skip list (axios 1, flask 3: `LICENSE` and `sponsors.json` blocks).
 
@@ -302,7 +302,7 @@ express 3d597a55 ("moved files from lib/express/* to lib/") is still recorded. I
 
 ### The rows that remain
 
-Real 19 of 23 (lost: axios 2a71f49b, the second block of an event whose first block is kept; express 8420ae93 above; express e66667e4 and flask 4f03a769 as in section 9). False: 4 of 37 kept: express 3d597a55 (split move), got 30023f73 and fb03d84e (retry defaults, boilerplate), express 64a9c720 (the single record of a duplicate patch). Of the 26 comebacks, 20 are real, 2 ambiguous and 4 false by hand. The count is still not a precision claim for repos nobody labelled.
+Real 19 of 23 (lost: axios 2a71f49b, the second block of an event whose first block is kept; express 8420ae93 above; express e66667e4 and flask 4f03a769 as in section 9). False: 4 of 37 kept: express 3d597a55 (split move), got 30023f73 and fb03d84e (retry defaults, boilerplate), express 64a9c720 (the single record of a duplicate patch). Of the 26 comebacks, 20 are real, 2 ambiguous and 4 false, as labelled one by one by the AI reviewer. The count is still not a precision claim for repos nobody labelled.
 
 ### Latency of `check` and the hook (large files)
 

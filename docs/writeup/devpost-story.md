@@ -9,7 +9,7 @@ AI coding agents rarely go looking for it. We tested this on real history:
 
 We also measured how common this is, and checked our own numbers one by one:
 - In 6 popular repositories (axios, httpie, express, flask, got, requests; **19,908 commits**), deleted code came back more than a week after its death **36 times** (one count per commit).
-- Each one was opened in git, one by one, by an AI reviewer (Claude Code), not judged by a script; 3 were labelled by a second, separate AI reviewer after we re-measured. No human labelled them. **24 are real**, including 8 of the 10 that came back through a Revert. The labels and notes are in [`research/labels/`](https://github.com/rose050505/deja-boo/tree/main/research/labels).
+- Each one was opened in git, one by one, by an AI reviewer (Claude Code), not judged by a script; the 9 events new after we re-measured were labelled by a second, separate AI reviewer (3 of them real). No human labelled them. **24 are real**, including 8 of the 10 that came back through a Revert. The labels and notes are in [`research/labels/`](https://github.com/rose050505/deja-boo/tree/main/research/labels).
 - An earlier version of our miner reported 50; the AI reviewer's check found only 20 real, mostly because reformats and moves looked like deaths. We fixed the miner, not the claim. A later review found the diff parser dropping blocks; we fixed it and re-measured everything (7,575 tombstones, before/after in `research/results/remine-1129.md`).
 
 Both directions matter:
@@ -26,7 +26,7 @@ Déjà Boo turns git history into a **graveyard** and guards it.
 1. **Bury.** `deja-boo index` mines `git log -p` for deleted blocks. Each becomes a *tombstone*:
    - a winnowing fingerprint (MOSS-style), the date and the commit
    - the **cause of death**: the commit message verbatim, plus linked issues and PRs. When history records no reason, it says so instead of guessing.
-   - an optional **obituary** (`deja-boo obituary`): the opening text of the pull request or linked issue behind the death commit, quoted verbatim from GitHub. Reverts rarely explain themselves in the commit; with obituaries, Reverts that carry a written reason went from 37 to 57 of 71 in our 6 repos.
+   - an optional **obituary** (`deja-boo obituary`): the opening text of the pull request or linked issue behind the death commit, quoted verbatim from GitHub. Reverts rarely explain themselves in the commit; with obituaries, Reverts that carry a written reason went from 44 to 66 of 94 in our 6 repos.
 
    When it finishes, `index` lists the code that already came back in that repository's own history, so you see what it found before writing any hook.
 
