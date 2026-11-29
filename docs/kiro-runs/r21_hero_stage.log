@@ -1,0 +1,78 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+My own bound was too strict (0.3 at 50 % is fine, since it reaches 0 at 55 %). I'll loosen it to ≤0.35, then update the spec and tasks.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I reworked the hero into a visible stage and committed it as `ffffe04`. I haven't seen it in a browser, because Chrome is blocked on this machine. `npm test` (733 tests), `npx tsc --noEmit`, `npm run build` and `npm run web:build` all pass.
+
+**Layout (`web/index.html`, `web/src/style.css`)**
+- **Stage:** a new `.stage` block wraps the picture, the header and the hero text. Its height is `clamp(380px, 52vh, 500px)`, and it grows if the text needs more room.
+- **Below the stage:** the numbers, "How we counted" and the judges strip are in `.intro`, on plain navy as before r20.
+- **Picture position:** `hero.webp` uses `object-fit: cover` with `object-position: 100% 30%`. I picked that from the picture's coordinates. At 1440×900 it should show the moon and the red crack. At 1920 the moon is cut at the top and the crack only partly shows.
+- **Scrim:** the old 0.85 scrim, 0.8 header band and bottom fade are gone. The new scrim is navy 0.9 from the left edge to 40 % of the width, then fades to 0 at 55 %. There is a 3 rem fade into navy at the bottom edge of the stage.
+- **Text block:** the text block is at most 42 % wide, and I shrank its font sizes a little. That keeps the headline and subline over the strong part of the scrim.
+- **Header links:** they sit over the picture on their own 0.85 navy pill with a text shadow.
+- **Narrow screens (<800 px):** `hero-800.webp` is a 16:9 band on top with a short bottom fade. The header, headline and the rest follow on navy.
+- **Kept:** the `<picture>`, preload, `fetchpriority`, `alt=""` and the `onerror` → `.no-art` fallback to the old gradient, moon and stars. With the picture showing, only the left four stars remain. Reduced motion is unchanged.
+
+**Contrast test**
+- `contrast.test.ts` now reads the scrim stops and the text block width from the CSS. It works out the scrim strength at the right end of the text. It checks bone, mist and ecto there, and on the full scrim, against both the blurred worst case and the single brightest pixel.
+- It also checks that the right half is mostly undimmed and that the header links have their own backing.
+- It also checks that the narrow band carries no text.
+- The scrim is still 0.7 at the right end of the text block. Mist on the brightest pixel needs at least about 0.66, so that is why the text block is capped at 42 %.
+
+**Spec:** requirement I1 is rewritten to match. Task 22 is ticked with a note that the layout hasn't been seen in a browser.
+
+**Big ghost:** I didn't touch it. It stays at its 75×140 size.
+
+**What to check in your browser:**
+- 1440×900: the stats and judges strip should fit above the fold. I estimate the stage at about 468 px plus about 300 px of content, but I haven't measured it.
+- 800 and 1280: the headline should not run into the cracked stone.
+- 375: there should be no sideways overflow.
+
+The untracked `docs/kiro-runs/r21_hero_stage.log` was already there, so I left it out of the commit.

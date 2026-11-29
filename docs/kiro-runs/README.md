@@ -61,6 +61,8 @@ This folder keeps the console output of those runs, together with the reviewer p
 | `r17_your_graveyard.log` | `r17_your_graveyard_prompt.md` | Open your own `.deja-boo/graveyard.json` on the page (read in the browser, never uploaded); `index` lists the comebacks it found and the next step |
 | `r18_polish.log` | `r18_polish_prompt.md` | Fixes from a browser review: the lead card shows the reason first, stone label and stamp kept in view, narrow row labels and a centred ghost on phones; accessibility audit of the new batches |
 | `r19_center.log` | `r19_center_prompt.md` | The haunted stone, its big ghost and percentage centred in the visible graveyard, again after the evidence card narrows it (found while recording the README GIF at 1280x720) |
+| `r20_artwork.log` | `r20_artwork_prompt.md` | The four AI-generated images on the page: hero picture, big ghost picture, horizon behind the graveyard, granite texture on larger stones; spec batch I, G2 amended to allow team-made AI art with recorded provenance |
+| `r21_hero_stage.log` | `r21_hero_stage_prompt.md` | The hero picture was dimmed and covered in r20; now a visible stage with the scrim only behind the text, numbers and judges strip below it, a picture band on top below 800 px |
 
 ## Rehearsals: Kiro as the test subject
 
