@@ -24,7 +24,22 @@
   --gutter: max(1.5rem, calc((100% - var(--col)) / 2));
   color-scheme: dark;
 }
-@media (max-width: 599px) { :root { --label-w: 68px; } }
+@media (max-width: 599px) { :root { --label-w: 80px; } }
+/* While Cinzel loads, headings use Georgia resized to Cinzel's width and line box, so the swap barely moves anything.
+   Cinzel (hhea): ascent 976, descent 372, gap 0, units per em 1000. Its text is about 8 % wider than Georgia's (measured on the page's headings: Cinzel 0.57 to 0.61 em per character
+   against about 0.52 to 0.56 for Georgia Bold), so size-adjust is 108 %; ascent 976 / 1.08 = 90.4 %, descent 372 / 1.08 = 34.4 %. */
+@font-face {
+  font-family: "Cinzel Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  font-weight: 400 600;
+  size-adjust: 108%; ascent-override: 90.4%; descent-override: 34.4%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Cinzel Fallback";
+  src: local("Georgia Bold"), local("Georgia-Bold"), local("Times New Roman Bold"), local("TimesNewRoman-Bold");
+  font-weight: 700 900;
+  size-adjust: 108%; ascent-override: 90.4%; descent-override: 34.4%; line-gap-override: 0%;
+}
 @font-face {
   font-family: "Cinzel";
   src: url("/fonts/Cinzel-Variable.ttf") format("truetype");
@@ -37,7 +52,7 @@ body { margin: 0; position: relative; background: var(--navy); color: var(--bone
 a { color: var(--ecto); }
 code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875rem; }
 h1, h2, h3, h4 { font-family: Georgia, "Times New Roman", serif; margin: 0 0 0.4rem; }
-h1, h2, .brand { font-family: "Cinzel", Georgia, "Times New Roman", serif; letter-spacing: 0.03em; }
+h1, h2, .brand { font-family: "Cinzel", "Cinzel Fallback", Georgia, "Times New Roman", serif; letter-spacing: 0.03em; }
 .muted { color: var(--mist); }
 .small { font-size: 0.8125rem; }
 :focus-visible { outline: 3px solid var(--ecto); outline-offset: 2px; }
@@ -53,7 +68,7 @@ h1, h2, .brand { font-family: "Cinzel", Georgia, "Times New Roman", serif; lette
 .sky .stars.b circle { opacity: 0.5; }
 /* The picture is AI-generated (docs/art/README.md). If it fails to load, .no-art is set and the gradient above shows as before. */
 .sky-art, .sky-art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.sky-art img { object-fit: cover; object-position: 100% 30%; }
+.sky-art img { object-fit: cover; object-position: 100% 56%; }
 .sky-scrim { position: absolute; inset: 0; background:
   linear-gradient(rgba(11, 16, 32, 0) calc(100% - 3rem), var(--navy) 100%),
   linear-gradient(90deg, rgba(11, 16, 32, 0.9) 0, rgba(11, 16, 32, 0.9) 40%, rgba(11, 16, 32, 0) 55%); }
@@ -70,7 +85,7 @@ h1, h2, .brand { font-family: "Cinzel", Georgia, "Times New Roman", serif; lette
 .hero h1 { font-size: clamp(1.35rem, 2.6vw, 2.5rem); line-height: 1.2; margin: 0 0 0.6rem; max-width: 26ch; overflow-wrap: break-word; font-weight: 700; text-shadow: 0 1px 6px var(--navy); }
 @media (max-width: 799px) {
   .stage { display: block; min-height: 0; }
-  .sky { position: relative; inset: auto; aspect-ratio: 16 / 9; }
+  .sky { position: relative; inset: auto; aspect-ratio: 1344 / 606; }
   .sky-art img { object-position: 70% top; }
   .sky-scrim { background: linear-gradient(rgba(11, 16, 32, 0) calc(100% - 3rem), var(--navy) 100%); }
   .sky .moon { display: none; }
@@ -88,7 +103,7 @@ h1, h2, .brand { font-family: "Cinzel", Georgia, "Times New Roman", serif; lette
 .graveyard, .summon, .judges, .stat-list.hero-stats, .ghost-card, dialog {
   background: linear-gradient(var(--surfa), var(--surfb)); border: 0; border-radius: 14px;
   box-shadow: 0 0 0 1px var(--hair), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 32px rgba(0, 0, 0, 0.35); }
-.graveyard h2, .summon h2, .judges h2 { font: 700 1.25rem "Cinzel", Georgia, serif; font-variant: small-caps; letter-spacing: 0.1em; margin: 0 0 var(--s4); }
+.graveyard h2, .summon h2, .judges h2 { font: 700 1.25rem "Cinzel", "Cinzel Fallback", Georgia, serif; font-variant: small-caps; letter-spacing: 0.1em; margin: 0 0 var(--s4); }
 .graveyard h2::after, .summon h2::after, .judges h2::after { content: "\2726"; content: "\2726" / ""; display: block; width: 7rem; margin-top: var(--s2); text-align: center; font-size: 0.7rem; line-height: 1; color: var(--ecto); letter-spacing: 0;
   background: linear-gradient(var(--hair2), var(--hair2)) left center / 42% 1px no-repeat, linear-gradient(var(--hair2), var(--hair2)) right center / 42% 1px no-repeat; }
 .gy-head h2 { margin-bottom: 0; }
@@ -100,7 +115,7 @@ h1, h2, .brand { font-family: "Cinzel", Georgia, "Times New Roman", serif; lette
 .stat { display: flex; flex-direction: column; min-width: 0; }
 .hero-stats .stat { padding: 0 var(--s5); }
 .hero-stats .stat + .stat { border-left: 1px solid var(--hair); }
-.stat dd { margin: 0; font: 700 2.25rem/1.15 "Cinzel", Georgia, serif; color: var(--bone); }
+.stat dd { margin: 0; font: 700 2.25rem/1.15 "Cinzel", "Cinzel Fallback", Georgia, serif; color: var(--bone); }
 .stat dt { color: var(--mist); font-size: 0.8125rem; overflow-wrap: anywhere; margin-top: var(--s1); }
 .how .stat { background: var(--inset); border-radius: 10px; padding: var(--s3) var(--s4); }
 .how .stat dd { font-size: 1.5rem; }
@@ -184,7 +199,12 @@ main { position: relative; z-index: 1; display: grid; grid-template-columns: min
 .row-label { position: absolute; left: 0; right: 0; padding: 6px 16px 0 10px; font-size: 0.8125rem; overflow: hidden; white-space: nowrap; display: flex; align-items: flex-start; gap: 0.35rem; color: var(--bone); }
 .rl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-variant: small-caps; letter-spacing: 0.08em; font-weight: 600; }
 .row-label small { flex: none; background: var(--navy); color: var(--mist); border-radius: 999px; padding: 0 0.45rem; font-size: 0.6875rem; line-height: 1.5; }
-@media (max-width: 599px) { .row-label { padding: 4px 10px 0 4px; font-size: 0.75rem; } .row-label small { padding: 0 0.3rem; } }
+/* Narrow screens: the name wraps onto two lines (anywhere inside a long word) and the count follows it, instead of the name shrinking to "R...". */
+@media (max-width: 599px) {
+  .row-label { display: block; padding: 4px 12px 0 4px; font-size: 0.75rem; white-space: normal; line-height: 1.25; }
+  .rl-name { display: inline; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; letter-spacing: 0.04em; }
+  .row-label small { display: inline-block; padding: 0 0.3rem; }
+}
 .stones { flex: none; display: block; }
 .band.b0 { fill: #0b1020; fill-opacity: 0.35; } .band.b1 { fill: #111a33; fill-opacity: 0.35; }
 .soil { fill: var(--ground); } .blade { fill: var(--grass); }
@@ -220,10 +240,11 @@ main { position: relative; z-index: 1; display: grid; grid-template-columns: min
 .tip-hint { margin-top: var(--s2); padding-top: var(--s1); border-top: 1px solid var(--hair); color: var(--mist); font-size: 0.75rem; }
 .tip-badge { display: inline-block; margin-bottom: var(--s2); border-radius: 999px; padding: 0 0.6rem; background: var(--blood); color: #ffffff; font: 700 0.6875rem/1.5 system-ui, sans-serif; letter-spacing: 0.12em; }
 .tip[hidden] { display: none; }
-.stamp-host { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: flex; align-items: flex-start; justify-content: center; padding: 0.8rem 0.5rem 0 calc(var(--label-w) + 0.5rem); }
-.stamp { background: rgba(11, 16, 32, 0.9); color: var(--bone); border: 4px solid var(--bone); border-radius: 6px; padding: 0.3rem 1rem 0.5rem; text-align: center; rotate: -4deg; max-width: min(24rem, 90%); }
+/* The stamp starts below the year labels (they sit 72 px down, under the sky padding of the scroll area), so it never covers them. */
+.stamp-host { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: flex; align-items: flex-start; justify-content: center; padding: 5.75rem 0.5rem 0 calc(var(--label-w) + 0.5rem); }
+.stamp { background: rgba(11, 16, 32, 0.9); color: var(--bone); border: 4px solid var(--bone); border-radius: 6px; padding: 0.3rem clamp(0.5rem, 2.5vw, 1rem) 0.5rem; text-align: center; rotate: -4deg; max-width: calc(100% - 16px); min-width: 0; }
 .stamp p { margin: 0; }
-.stamp .word { font: 900 clamp(1.8rem, 5vw, 3.2rem)/1.1 "Cinzel", Georgia, serif; letter-spacing: 0.12em; }
+.stamp .word { overflow-wrap: anywhere; font: 900 clamp(1.25rem, 5vw, 3.2rem)/1.1 "Cinzel", "Cinzel Fallback", Georgia, serif; letter-spacing: 0.12em; }
 .stamp .line { font-size: 0.9375rem; }
 .stamp.block { border-color: var(--blood); }
 .stamp.warn { border-color: var(--ecto); }
@@ -268,7 +289,7 @@ textarea:focus { outline: 0; border-color: var(--ecto); box-shadow: 0 0 0 3px rg
 dialog { color: var(--bone); width: min(52rem, 94vw); max-height: 90vh; padding: var(--s5); }
 dialog::backdrop { background: rgba(5, 8, 16, 0.8); }
 .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); padding-bottom: var(--s3); margin-bottom: var(--s3); border-bottom: 1px solid var(--hair); }
-.dlg-head h3 { margin: 0; font: 700 1.25rem "Cinzel", Georgia, serif; font-variant: small-caps; letter-spacing: 0.08em; }
+.dlg-head h3 { margin: 0; font: 700 1.25rem "Cinzel", "Cinzel Fallback", Georgia, serif; font-variant: small-caps; letter-spacing: 0.08em; }
 dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mist); margin: var(--s4) 0 var(--s2); }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s2) var(--s5); margin: var(--s3) 0; padding: var(--s3) var(--s4); background: var(--inset); border-radius: 10px; }
 .facts dt { color: var(--mist); } .facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -298,19 +319,20 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
 /* A warn is the softer ghost: no red line, only the ecto glow. Blood red stays with blocks. */
 .lv-warn .g-deleted, .lv-warn .g-strike { stroke: var(--mist); }
 
-/* Hero: the ghost behind the cracked tombstone. Everything inside .hg-box is placed in percent of the 1344x756 picture; hero.ts sets the box like object-fit: cover. */
+/* Hero: the ghost behind the cracked tombstone. Everything inside .hg-box is placed in percent of the 1344x606 picture; hero.ts sets the box like object-fit: cover. */
 .hg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .hg-box { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.hg-glow { position: absolute; left: 67.7%; top: 22.5%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(232, 226, 208, 0.5), rgba(232, 226, 208, 0) 65%); opacity: 0.6; }
+.hg-glow { position: absolute; left: 67.7%; top: 28.07%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(232, 226, 208, 0.5), rgba(232, 226, 208, 0) 65%); opacity: 0.6; }
 /* The stone's outline (arch) in picture percent: everything below it is hidden, so the ghost comes out from behind the stone. */
-.hg-clip { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 63.5%, 87.05% 63.5%, 86.76% 60.32%, 85.27% 57.94%, 82.74% 57.01%, 80.21% 57.41%, 78.42% 59.13%, 77.38% 62.43%, 77.23% 63.5%, 0 63.5%); }
-.hg-ghost { position: absolute; left: 82.2%; top: 43.1%; width: 8.8%; aspect-ratio: 116 / 112; translate: -50% 0; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.hg-clip { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 79.22%, 87.05% 79.22%, 86.76% 75.25%, 85.27% 72.28%, 82.74% 71.12%, 80.21% 71.62%, 78.42% 73.77%, 77.38% 77.88%, 77.23% 79.22%, 0 79.22%); }
+.hg-ghost { position: absolute; left: 82.2%; bottom: 27.39%; width: 8.8%; aspect-ratio: 116 / 112; translate: -50% 0; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 .hg-clip.out { clip-path: none; }
 .hg-anim { display: block; width: 100%; height: 100%; --lunge-x: -14%; --lunge-y: -8%; }
 /* Smoke puffs rise from the stone's top edge, under the ghost's hem (the hem is at 87% of its box). */
 .hg-puffs { position: absolute; left: 50%; top: 87%; width: 0; height: 0; pointer-events: none; }
 .hg-anim > svg { width: 100%; height: 100%; }
-@media (max-width: 799px) { .hg-layer { inset: 0 0 auto 0; aspect-ratio: 16 / 9; } .hg-puffs { scale: 0.55; } }
+/* Narrow screens: the band is only about 170 px tall, so the ghost is drawn larger (15 % of the width is about 54 px at 375 px) and stays anchored on the stone's top edge. */
+@media (max-width: 799px) { .hg-layer { inset: 0 0 auto 0; aspect-ratio: 1344 / 606; } .hg-ghost { width: 15%; } .hg-puffs { scale: 0.55; } }
 
 /* Fireflies: small ecto dots. They live in the right of the hero picture and over the graveyard frame, never over the headline. */
 .fireflies { position: absolute; inset: 0; pointer-events: none; }
@@ -433,3 +455,9 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
 .gy-evidence .why { margin: var(--s3) 0; }
 .gy-evidence .why-label { margin: 0; font-weight: 700; font-size: 0.875rem; color: var(--mist); }
 .gy-evidence .why-quote { margin: var(--s2) 0; border-left: 3px solid var(--ecto); padding: var(--s1) var(--s4); font: italic 1.1875rem/1.55 Georgia, serif; color: var(--bone); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
+
+/* Keyboard: a link at the top of the graveyard jumps over the stones to Summon; it shows only on focus. */
+.graveyard { position: relative; }
+.skip-summon { position: absolute; left: -999px; top: var(--s2); z-index: 6; background: var(--bone); color: var(--navy); padding: 0.4rem 0.9rem; border-radius: 8px; font-weight: 700; }
+.skip-summon:focus { left: var(--s4); }
+#summon:focus { outline: none; }

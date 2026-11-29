@@ -15,6 +15,7 @@
     <meta name="twitter:image" content="https://rose050505.github.io/deja-boo/og.jpg" />
     <link rel="preload" as="image" href="/art/hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 800px)" />
     <link rel="preload" as="image" href="/art/hero-800.webp" type="image/webp" fetchpriority="high" media="(max-width: 799px)" />
+    <link rel="preload" as="font" type="font/ttf" href="/fonts/Cinzel-Variable.ttf" crossorigin />
     <title>Déjà Boo: the haunted graveyard</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%91%BB%3C/text%3E%3C/svg%3E" />
   </head>
@@ -25,7 +26,7 @@
     <div class="sky" aria-hidden="true">
       <picture class="sky-art">
         <source media="(max-width: 799px)" srcset="/art/hero-800.webp" type="image/webp" />
-        <img src="/art/hero.webp" alt="" width="1344" height="756" fetchpriority="high" decoding="async" onerror="this.closest('.sky').classList.add('no-art')" />
+        <img src="/art/hero.webp" alt="" width="1344" height="606" fetchpriority="high" decoding="async" onerror="this.closest('.sky').classList.add('no-art')" />
       </picture>
       <div class="sky-scrim"></div>
       <svg width="100%" height="100%" preserveAspectRatio="xMidYMin slice">
@@ -50,7 +51,7 @@
     <div class="hg-layer" hidden>
       <div class="hg-box">
         <span class="hg-glow" aria-hidden="true"></span>
-        <span class="fireflies" aria-hidden="true"><i class="ff" style="--l:62%;--t:55%;--d:-1s;--s:9s;--dx:16px;--dy:-22px"></i><i class="ff" style="--l:70%;--t:63%;--d:-4s;--s:11s;--dx:-14px;--dy:-26px"></i><i class="ff" style="--l:78%;--t:49%;--d:-7s;--s:10s;--dx:20px;--dy:-18px"></i><i class="ff" style="--l:88%;--t:67%;--d:-2s;--s:12s;--dx:-18px;--dy:-24px"></i><i class="ff" style="--l:93%;--t:58%;--d:-9s;--s:9s;--dx:10px;--dy:-30px"></i><i class="ff" style="--l:74%;--t:73%;--d:-5s;--s:13s;--dx:22px;--dy:-16px"></i></span>
+        <span class="fireflies" aria-hidden="true"><i class="ff" style="--l:62%;--t:68.6%;--d:-1s;--s:9s;--dx:16px;--dy:-22px"></i><i class="ff" style="--l:70%;--t:78.6%;--d:-4s;--s:11s;--dx:-14px;--dy:-26px"></i><i class="ff" style="--l:78%;--t:61.1%;--d:-7s;--s:10s;--dx:20px;--dy:-18px"></i><i class="ff" style="--l:88%;--t:83.6%;--d:-2s;--s:12s;--dx:-18px;--dy:-24px"></i><i class="ff" style="--l:93%;--t:72.4%;--d:-9s;--s:9s;--dx:10px;--dy:-30px"></i><i class="ff" style="--l:74%;--t:91.1%;--d:-5s;--s:13s;--dx:22px;--dy:-16px"></i></span>
         <div class="hg-clip"><button id="hero-ghost" class="hg-ghost" type="button" aria-label="Make the ghost say boo" hidden><span class="hg-puffs puffs" aria-hidden="true"></span><span class="hg-anim"></span></button></div>
       </div>
     </div>
@@ -64,7 +65,7 @@
       </nav>
     </header>
     <div class="hero">
-        <h1>Kiro rewrote code that requests reverted in 2020.</h1>
+        <h1>Kiro rewrote code that the requests library reverted in 2020.</h1>
         <p class="sub">Déjà Boo stopped it and showed the commit and why the code died. Your codebase remembers what it buried.</p>
         <div class="row">
           <button id="hero-demo" type="button" class="btn primary">Paste what Kiro wrote (real requests history)</button>
@@ -83,12 +84,13 @@
         <ol>
           <li class="reveal"><span><a href="https://youtu.be/E0bHgE6uA8I" target="_blank" rel="noopener noreferrer">Watch the video.</a></span></li>
           <li class="reveal"><span>Press <a href="#hero-demo" data-demo>the demo button</a>: the stone it raises is the 2020 Revert.</span></li>
-          <li class="reveal"><span>On your repo (Node 24+, about 15 s on a 3,400-commit repo): <code>npx -y github:rose050505/deja-boo index</code>, then <code>check &lt;file&gt;</code>. <a href="https://github.com/rose050505/deja-boo#use-it-on-your-repo" target="_blank" rel="noopener noreferrer">Setup in the README</a>.</span></li>
+          <li class="reveal"><span>On your repo (Node 24+): <code>npx -y github:rose050505/deja-boo index</code>, then <code>npx -y github:rose050505/deja-boo try</code> to replay a real burial from its history. Indexing takes about 10–30 s. <a href="https://github.com/rose050505/deja-boo#use-it-on-your-repo" target="_blank" rel="noopener noreferrer">Setup in the README</a>.</span></li>
         </ol>
       </section>
     </div>
     <main>
       <section class="graveyard reveal" aria-labelledby="gy-h">
+        <a class="skip-summon" href="#summon">Skip to Summon</a>
         <div class="gy-head">
           <h2 id="gy-h">The graveyard</h2>
           <div class="repo-pick" role="group" aria-label="Choose a repository"></div>
@@ -119,7 +121,7 @@
           <aside id="gy-evidence" class="gy-evidence" aria-label="Evidence for the strongest ghost" hidden></aside>
         </div>
       </section>
-      <section id="summon" class="summon reveal" aria-labelledby="sm-h">
+      <section id="summon" tabindex="-1" class="summon reveal" aria-labelledby="sm-h">
         <h2 id="sm-h">Summon</h2>
         <p class="muted">Paste code. The same matcher the CLI and the Kiro hook use runs here, in your browser. Nothing is uploaded.</p>
         <p class="muted">Pick a sample graveyard, or open your own above. To make yours, run the CLI: <code>npx -y github:rose050505/deja-boo index</code> in its root, then <code>check</code> (<a href="https://github.com/rose050505/deja-boo#use-it-on-your-repo">setup</a>).</p>

@@ -2,7 +2,9 @@ import { clear, h, s } from './dom.ts';
 import { commitUrl, type RepoEntry, type WebTombstone } from './data.ts';
 import { epitaph, isCracked, layoutStones, type Layout } from './layout.ts';
 import { ghostScale, type MomentLevel } from './moment.ts';
-import { bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite, artUrl, type GhostSpec } from './art.ts';
+import { bigGhostExtent, bigGhostSpec, pctSide, smallGhostSpec, stoneSprite, artUrl, type GhostSpec, type PctSide } from './art.ts';
+import { tombstoneCount } from './card-text.ts';
+import { readingOrder, rovingTarget } from './roving.ts';
 import { mountGhost, type GhostHandle } from './ghost.ts';
 import { REVERT_STONE_LABEL, centerInView, initialStoneId, labelPlacement, tipPosition, tooltipFor } from './first-screen.ts';
 import { OBITUARY_NOTE, excerptText, obituaryHeading, obituaryRefs, titleText } from './obituary-text.ts';
@@ -11,6 +13,11 @@ import { OBITUARY_NOTE, excerptText, obituaryHeading, obituaryRefs, titleText } 
 const SKY = 72;
 
 export const DEFAULT_CAPTION = 'Hover or focus a stone to read its epitaph.';
+/** On touch devices (`(hover: none)`) nothing hovers, so the caption asks for a tap. */
+export const TOUCH_CAPTION = 'Tap a stone to read its epitaph.';
+
+/** The caption before any stone is in focus. Invariant: TOUCH_CAPTION exactly when the device cannot hover. */
+export const defaultCaption = (canHover: boolean): string => (canHover ? DEFAULT_CAPTION : TOUCH_CAPTION);
 
 export interface GraveyardView {
   /** Mark stones as haunted, raise a ghost over each (opacity = similarity), scroll the first into view; pass [] to clear. */
@@ -20,7 +27,8 @@ export interface GraveyardView {
 
 const isHex40 = (x: string): boolean => /^[0-9a-f]{40}$/.test(x);
 
-function safeLink(url: string | undefined): string | null {
+/** The URL when it is a plain https://github.com/ address, else null (no link is drawn). */
+export function safeLink(url: string | undefined): string | null {
   return url !== undefined && /^https:\/\/github\.com\//.test(url) ? url : null;
 }
 
@@ -91,9 +99,9 @@ const reducedMotion = (): boolean => typeof matchMedia !== 'undefined' && matchM
  * A ghost standing on a stone's top edge. Opacity = similarity; the percentage is written next to it.
  * The first (big) ghost slips out of the stone's top edge as smoke (a clip hides it until it has formed), lunges, says BOO and settles; the others are small and only fade in from smoke. Both are the inline ghost.svg.
  */
-function ghostGlyph(similarity: number, box: { x: number; y: number; w: number }, scale: number, level: MomentLevel | undefined, o: { onBoo: (() => void) | undefined; live: GhostHandle[]; frame: Element }): SVGGElement {
+function ghostGlyph(similarity: number, box: { x: number; y: number; w: number }, scale: number, side: PctSide, level: MomentLevel | undefined, o: { onBoo: (() => void) | undefined; live: GhostHandle[]; frame: Element }): SVGGElement {
   const big = scale > 1;
-  const g: GhostSpec = big ? bigGhostSpec(similarity) : smallGhostSpec(similarity);
+  const g: GhostSpec = big ? bigGhostSpec(similarity, side) : smallGhostSpec(similarity);
   const root = s('g', { class: big ? 'ghost big' : 'ghost', transform: `translate(${box.x + box.w / 2} ${box.y})` });
   const anim = s('g', { class: 'ghost-anim' });
   const holder = s('g', { opacity: g.opacity });
@@ -113,7 +121,7 @@ function ghostGlyph(similarity: number, box: { x: number; y: number; w: number }
     size: big ? 'big' : 'small', level: big ? level ?? null : null, reduced: reducedMotion, place, delay: big ? 0 : 250, onPhase,
     ...(big ? { frame: o.frame } : {}), ...(puffs ? { puffs } : {}), ...(o.onBoo ? { onBoo: o.onBoo } : {}),
   }));
-  root.append(s('text', { x: g.pctX, y: g.pctY, class: big ? 'ghost-pct big' : 'ghost-pct' }, g.pct));
+  root.append(s('text', { x: g.pctX, y: g.pctY, 'text-anchor': g.pctAnchor, class: big ? 'ghost-pct big' : 'ghost-pct' }, g.pct));
   return root;
 }
 
@@ -143,7 +151,7 @@ export function mountGraveyard(
 
   const svg = s('svg', {
     class: 'stones', width: layout.width, height: layout.height, viewBox: `0 0 ${layout.width} ${layout.height}`,
-    role: 'group', 'aria-label': `${tombstones.length} tombstones of ${repo.name}, by date and directory`,
+    role: 'group', 'aria-label': `${tombstoneCount(tombstones.length)} of ${repo.name}, by date and directory. Use the arrow keys to move between stones.`,
   });
   // Shared paints: stone shading (grey top-left to moss, dark base) and the grass strip.
   svg.append(s('defs', {},
@@ -174,7 +182,7 @@ export function mountGraveyard(
     const cracked = isCracked(t);
     const text = `${epitaph(t)}${cracked ? ' (Revert)' : ''}`;
     const g = s('g', {
-      class: cracked ? 'stone cracked' : 'stone', tabindex: 0, role: 'button',
+      class: cracked ? 'stone cracked' : 'stone', tabindex: -1, role: 'button',
       'aria-label': `Tombstone in ${t.path}: ${text}. Press Enter to open.`, 'data-id': t.id,
       transform: `translate(${b.x} ${b.y})`,
     });
@@ -222,14 +230,16 @@ export function mountGraveyard(
   };
   // The stone in focus (the first haunted one, else the opening one) with its big ghost and percentage, kept centred in the visible area.
   type Box = { x: number; y: number; w: number; h: number };
-  let focus: { box: Box; ghost: boolean } | null = openBox ? { box: openBox, ghost: false } : null;
+  let focus: { box: Box; ghost: boolean; side: PctSide } | null = openBox ? { box: openBox, ghost: false, side: 'right' } : null;
   const reduced = reducedMotion;
+  /** Side of the big percentage: left when the right side would be cut by the visible area (a 375 px phone). */
+  const sideFor = (b: Box): PctSide => pctSide(b.x + b.w / 2, layout.width, Math.max(0, scroll.clientWidth - labelW()));
   const centerFocus = (behavior: ScrollBehavior): void => {
     if (!focus) return;
-    const { box, ghost } = focus;
+    const { box, ghost, side } = focus;
     const cx = box.x + box.w / 2;
     // Ghost: from its left edge to the end of the percentage, from the top of the picture to the stone's foot (see bigGhostExtent).
-    const e = bigGhostExtent(box);
+    const e = bigGhostExtent(box, side);
     const ext = ghost
       ? { ...e, top: SKY + e.top, bottom: SKY + e.bottom }
       : { left: cx - box.w / 2, right: cx + box.w / 2, top: SKY + box.y, bottom: SKY + box.y + box.h };
@@ -282,7 +292,7 @@ export function mountGraveyard(
     const t = byId.get(id);
     if (t) caption.textContent = captionFor(t);
   };
-  caption.textContent = DEFAULT_CAPTION;
+  caption.textContent = defaultCaption(typeof matchMedia === 'undefined' || !matchMedia('(hover: none)').matches);
   const open = (id: string, similarity?: number): void => {
     const t = byId.get(id);
     if (!t) return;
@@ -298,9 +308,27 @@ export function mountGraveyard(
   escHide = hideTip;
   svg.addEventListener('click', hideTip);
   svg.addEventListener('click', e => { const g = (e.target as Element).closest<SVGGElement>('.stone'); if (g) open(g.dataset['id']!); });
+  // Roving tabindex: the stones are one tab stop; the arrow keys, Home and End move between them in reading order.
+  const order = readingOrder(layout.stones);
+  let active = Math.max(0, openId === null ? 0 : order.indexOf(openId));
+  const setActive = (i: number): void => {
+    active = i;
+    order.forEach((id, k) => nodes.get(id)?.setAttribute('tabindex', k === i ? '0' : '-1'));
+  };
+  if (order.length) setActive(active);
+  svg.addEventListener('focusin', e => {
+    const g = (e.target as Element).closest<SVGGElement>('.stone');
+    if (g) setActive(order.indexOf(g.dataset['id']!));
+  });
   svg.addEventListener('keydown', e => {
     const g = (e.target as Element).closest<SVGGElement>('.stone');
-    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset['id']!); }
+    if (!g) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g.dataset['id']!); return; }
+    const to = rovingTarget(order.length, order.indexOf(g.dataset['id']!), e.key);
+    if (to === null) return;
+    e.preventDefault();
+    setActive(to);
+    nodes.get(order[to]!)?.focus();
   });
 
   /** Ghosts that are alive (timers, observers) and one-shot timers of the current haunting. */
@@ -321,7 +349,7 @@ export function mountGraveyard(
         const box = boxes.get(id);
         if (!g || !box) continue;
         g.classList.add('haunted');
-        layer.append(ghostGlyph(similarity, box, ghostScale(index), level, { onBoo: index === 0 ? options?.onBoo : undefined, live, frame: wrap }));
+        layer.append(ghostGlyph(similarity, box, ghostScale(index), index === 0 ? sideFor(box) : 'right', level, { onBoo: index === 0 ? options?.onBoo : undefined, live, frame: wrap }));
         index++;
       }
       // The ghost layer is last in the svg, so ghosts draw over neighbouring stones.
@@ -331,7 +359,7 @@ export function mountGraveyard(
       labelHidden = firstId !== undefined && firstId === openId;
       placeLabel();
       const fb = firstId === undefined ? undefined : boxes.get(firstId);
-      focus = fb ? { box: fb, ghost: true } : openBox ? { box: openBox, ghost: false } : null;
+      focus = fb ? { box: fb, ghost: true, side: sideFor(fb) } : openBox ? { box: openBox, ghost: false, side: 'right' } : null;
       if (fb) {
         centerFocus(reduced() ? 'auto' : 'smooth');
         const behavior = reduced() ? 'auto' : 'smooth';

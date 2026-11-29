@@ -2,11 +2,13 @@ import './style.css';
 import { clear, h } from './dom.ts';
 import { loadGraveyard, loadIndex, loadStats, commitUrl, type RepoEntry, type SiteStats, type WebTombstone } from './data.ts';
 import { mountGraveyard, type GraveyardView } from './graveyard-view.ts';
-import { DEMO_REPO, DEMO_SNIPPET } from './demo-snippet.ts';
+import { DEMO_NOTE, DEMO_REPO, DEMO_SNIPPET, DEMO_STONE_ID } from './demo-snippet.ts';
 import { THRESHOLDS, fogDensity, restLine, summon, type SummonResult } from './summon.ts';
 import { EVIDENCE, headlineNumbers } from './first-screen.ts';
 import { epitaph } from './layout.ts';
-import { cardLine, leadWhy } from './obituary-text.ts';
+import { leadWhy, webCardLine } from './obituary-text.ts';
+import { tombstoneCount, warnReason } from './card-text.ts';
+import { safeLink } from './graveyard-view.ts';
 import { isRevertSubject } from '../../src/core/revert.ts';
 import { momentClasses, stampFor, type MomentLevel } from './moment.ts';
 import { MAX_FILE_BYTES, parseDropped, parseGithubSlug, toWebGraveyard } from './your-graveyard.ts';
@@ -85,6 +87,15 @@ function leadWhyNode(t: WebTombstone): HTMLElement | null {
   );
 }
 
+/** The demo note under the lead card of the demo stone: fixed text, links only to plain github.com addresses. */
+function demoNoteNode(): HTMLElement {
+  return h('p', { class: 'meta demo-note' }, ...DEMO_NOTE.map(part => {
+    if (typeof part === 'string') return part;
+    const href = safeLink(part.href);
+    return href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, part.text) : part.text;
+  }));
+}
+
 /** Game-style similarity bar: track 0 to 100 %, a fill that grows to the value, markers at the real warn and block thresholds, and the same facts as text. */
 function meterNode(hit: SummonResult['hits'][number]): HTMLElement {
   const m = meterModel(hit.similarity, THRESHOLDS, hit.level);
@@ -104,6 +115,7 @@ function ghostCard(repo: RepoEntry, hit: SummonResult['hits'][number], i: number
   const pct = Math.round(hit.similarity * 100);
   const url = commitUrl(repo.github, t.commit);
   const label = hit.level === 'block' ? 'BLOCK' : 'WARN';
+  const reason = warnReason(t, hit.similarity, hit.level, THRESHOLDS);
   return h('article', { class: `ghost-card ${hit.level}` },
     h('h3', {},
       h('span', { class: 'badge' }, label), ` Ghost #${i + 1}: ${pct}% similar`),
@@ -111,12 +123,14 @@ function ghostCard(repo: RepoEntry, hit: SummonResult['hits'][number], i: number
     h('p', { class: 'meta' }, hit.level === 'block'
       ? 'The Kiro hook would block this write.'
       : 'The Kiro hook would warn about this write.'),
+    reason === null ? null : h('p', { class: 'meta warn-reason' }, reason),
     h('p', {}, `Lines ${hit.matchedLines[0]}-${hit.matchedLines[1]} of your code match ${t.path}, buried ${t.buriedAt.slice(0, 10)}.`),
     h('p', { class: 'epitaph' }, epitaph(t)),
     h('p', { class: 'commitline' }, 'commit ', url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, h('code', {}, t.commit)) : h('code', {}, t.commit),
       ' · id ', h('code', {}, t.id)),
     h('pre', { class: 'cause' }, t.causeOfDeath.trim() === '' ? 'cause of death unknown' : t.causeOfDeath),
-    lead ? leadWhyNode(t) : cardLine(t.obituary) === '' ? null : h('p', { class: 'obituary-line' }, cardLine(t.obituary)),
+    lead ? leadWhyNode(t) : webCardLine(t.obituary) === '' ? null : h('p', { class: 'obituary-line' }, webCardLine(t.obituary)),
+    lead && t.id === DEMO_STONE_ID ? demoNoteNode() : null,
     h('p', { class: 'rest' }, restLine(t.id)),
     h('button', { type: 'button', class: 'btn', 'data-open': t.id, 'data-sim': String(hit.similarity) }, 'Open the tombstone'),
   );
@@ -179,7 +193,7 @@ async function main(): Promise<void> {
     }
     tombs = data;
     const cracked = tombs.filter(t => isRevertSubject(t.causeOfDeath)).length;
-    $('gy-summary').textContent = `${repo.name}: ${tombs.length} tombstones watched (${cracked} cracked by a Revert), from ${repo.mined} mined. Stones still alive at HEAD are not shown, except Reverts.${
+    $('gy-summary').textContent = `${repo.name}: ${tombstoneCount(tombs.length)} watched (${cracked} cracked by a Revert), from ${repo.mined} mined. Stones still alive at HEAD are not shown, except Reverts.${
       tombs.length > 0 ? '' : repo.mined === 0 ? ' This graveyard is empty: the file has no tombstones, so there is nothing to draw.' : ' Nothing to draw: every mined tombstone is still alive at HEAD.'}`;
     $('sm-repo').textContent = repo.name;
     view = mountGraveyard($('gy-scroll'), $('gy-caption'), dialog, repo, tombs);

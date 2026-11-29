@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
+import { HERO_H, HERO_RATIO, HERO_W } from './hero-art.ts';
 import { readFileSync } from 'node:fs';
 import { CAST_MS, castDelay, countTargets, countValue, coverBox, smokePuffs, meterModel, parallaxOffset, parseObjectPosition, pupilOffset, staggerDelay } from './alive.ts';
 import { THRESHOLDS } from './summon.ts';
@@ -77,12 +78,12 @@ describe('motion helpers', () => {
   });
   it('coverBox covers the box and keeps the aspect, like object-fit: cover', () => {
     fc.assert(fc.property(fc.integer({ min: 200, max: 2400 }), fc.integer({ min: 200, max: 1200 }), unit, unit, (w, h, px, py) => {
-      const b = coverBox(w, h, 1344, 756, px, py);
-      return b.x <= 1e-9 && b.y <= 1e-9 && b.x + b.w >= w - 1e-9 && b.y + b.h >= h - 1e-9 && Math.abs(b.w / b.h - 1344 / 756) < 1e-9;
+      const b = coverBox(w, h, HERO_W, HERO_H, px, py);
+      return b.x <= 1e-9 && b.y <= 1e-9 && b.x + b.w >= w - 1e-9 && b.y + b.h >= h - 1e-9 && Math.abs(b.w / b.h - HERO_RATIO) < 1e-9;
     }));
-    const right = coverBox(1440, 468, 1344, 756, 1, 0.3);
+    const right = coverBox(1440, 468, HERO_W, HERO_H, 1, 0.56);
     expect(right.x + right.w).toBeCloseTo(1440, 6);
-    const band = coverBox(375, (375 * 9) / 16, 1344, 756, 0.7, 0);
+    const band = coverBox(375, 375 / HERO_RATIO, HERO_W, HERO_H, 0.7, 0);
     expect(band.w).toBeCloseTo(375, 6);
     expect(band.x).toBeCloseTo(0, 6);
   });

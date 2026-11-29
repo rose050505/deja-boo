@@ -53,26 +53,44 @@ export interface GhostSpec {
   x: number; y: number; width: number; height: number;
   opacity: number;
   pct: string; pctX: number; pctY: number;
+  /** SVG text-anchor of the percentage: `start` when it is right of the ghost, `end` when it is left of it. */
+  pctAnchor: 'start' | 'end';
+}
+
+/** Which side of the big ghost the percentage is written on. */
+export type PctSide = 'right' | 'left';
+
+/**
+ * Side for the big percentage. Invariant: `right` whenever the whole picture (lunge peak on the left, ghost, percentage on the right) fits the visible width and the svg has room right of the stone;
+ * otherwise `left` when the svg has room left of the stone; otherwise `right`.
+ */
+export function pctSide(stoneCx: number, svgWidth: number, visibleWidth: number): PctSide {
+  const beside = BIG_GHOST_W / 2 + PCT_GAP + PCT_W;
+  const rightFits = visibleWidth >= BIG_GHOST_PEAK_LEFT + beside && stoneCx + beside <= svgWidth;
+  if (rightFits) return 'right';
+  return stoneCx - beside >= 0 ? 'left' : 'right';
 }
 
 /** Top of the svg box so that the hem rests `gap` px above the stone's top edge. */
 const boxTop = (height: number, gap: number): number => -(gap + (GHOST_HEM_Y * height) / GHOST_VB_H);
 
 /** The big ghost's box and percentage, relative to the stone's top-centre. Invariant: opacity = ghostOpacity(similarity); the hem lies BIG_GHOST_GAP above the stone's top edge and the page top lies within BIG_GHOST_RISE; the percentage is right of the box. */
-export function bigGhostSpec(similarity: number): GhostSpec {
+export function bigGhostSpec(similarity: number, side: PctSide = 'right'): GhostSpec {
+  const left = side === 'left';
   return {
     x: -BIG_GHOST_W / 2, y: boxTop(BIG_GHOST_H, BIG_GHOST_GAP), width: BIG_GHOST_W, height: BIG_GHOST_H,
     opacity: ghostOpacity(similarity),
-    pct: `${Math.round(similarity * 100)}%`, pctX: BIG_GHOST_W / 2 + PCT_GAP, pctY: PCT_BASELINE,
+    pct: `${Math.round(similarity * 100)}%`, pctX: left ? -(BIG_GHOST_W / 2 + PCT_GAP) : BIG_GHOST_W / 2 + PCT_GAP, pctY: PCT_BASELINE, pctAnchor: left ? 'end' : 'start',
   };
 }
 
-/** Scroll-content extent (before the sky padding) of the stone, the whole big ghost at its 1.6x peak and its percentage. Invariant: contains the stone box, the ghost box above the stone, the peak of the lunge and the percentage. */
-export function bigGhostExtent(box: { x: number; y: number; w: number; h: number }): Extent {
+/** Scroll-content extent (before the sky padding) of the stone, the whole big ghost at its 1.6x peak and its percentage. Invariant: contains the stone box, the ghost box above the stone, the peak of the lunge and the percentage on the given side. */
+export function bigGhostExtent(box: { x: number; y: number; w: number; h: number }, side: PctSide = 'right'): Extent {
   const cx = box.x + box.w / 2;
+  const beside = BIG_GHOST_W / 2 + PCT_GAP + PCT_W;
   return {
-    left: Math.min(cx - BIG_GHOST_PEAK_LEFT, box.x),
-    right: Math.max(cx + BIG_GHOST_W / 2 + PCT_GAP + PCT_W, box.x + box.w),
+    left: Math.min(cx - (side === 'left' ? Math.max(BIG_GHOST_PEAK_LEFT, beside) : BIG_GHOST_PEAK_LEFT), box.x),
+    right: Math.max(cx + (side === 'left' ? BIG_GHOST_W / 2 : beside), box.x + box.w),
     top: box.y - BIG_GHOST_PEAK_RISE,
     bottom: box.y + box.h,
   };
@@ -83,6 +101,6 @@ export function smallGhostSpec(similarity: number): GhostSpec {
   return {
     x: -SMALL_GHOST_W / 2, y: boxTop(SMALL_GHOST_H, SMALL_GHOST_GAP), width: SMALL_GHOST_W, height: SMALL_GHOST_H,
     opacity: ghostOpacity(similarity),
-    pct: `${Math.round(similarity * 100)}%`, pctX: SMALL_GHOST_W / 2 + 4, pctY: -14,
+    pct: `${Math.round(similarity * 100)}%`, pctX: SMALL_GHOST_W / 2 + 4, pctY: -14, pctAnchor: 'start',
   };
 }

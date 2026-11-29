@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync, existsSync } from 'node:fs';
-import { BIG_GHOST_GAP, BIG_GHOST_H, BIG_GHOST_PEAK_LEFT, BIG_GHOST_PEAK_RISE, BIG_GHOST_RISE, BIG_GHOST_W, CRACKED_STONE, GHOST_HEM_Y, GHOST_TOP_Y, GHOST_VB_H, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_GAP, SMALL_GHOST_H, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
+import { pctSide, BIG_GHOST_GAP, BIG_GHOST_H, BIG_GHOST_PEAK_LEFT, BIG_GHOST_PEAK_RISE, BIG_GHOST_RISE, BIG_GHOST_W, CRACKED_STONE, GHOST_HEM_Y, GHOST_TOP_Y, GHOST_VB_H, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_GAP, SMALL_GHOST_H, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
 import { ghostOpacity } from './summon.ts';
 import { GHOST_RISE, layoutStones } from './layout.ts';
 import { centerInView } from './first-screen.ts';
@@ -47,10 +47,12 @@ describe('ghost (inline ghost.svg)', () => {
       expect(e.right).toBeGreaterThanOrEqual(x + w);
     }));
   });
-  it('1280x720 and 375x812: the ghost, stone and percentage fit and are inside the view after centring', () => {
+  it('1280x720, 375x812 and 1440x900: the ghost, stone and percentage fit and are inside the view after centring (the percentage side follows the width)', () => {
     const box = { x: 1200, y: 400, w: 52, h: 68 };
-    const e = bigGhostExtent(box);
-    for (const [cw, ch, lw] of [[1280 - 48, Math.round(720 * 0.62), 150], [375 - 48, Math.round(812 * 0.62), 68], [1440 - 48, 450, 150]] as const) {
+    // Scroll-area widths of the real page: viewport minus the main padding (2 x 24) and the panel padding (2 x 32, or 2 x 16 below 600 px).
+    for (const [cw, ch, lw] of [[1280 - 48 - 64, Math.round(720 * 0.62), 150], [375 - 48 - 32, Math.round(812 * 0.62), 80], [1440 - 48 - 64, 450, 150]] as const) {
+      const side = pctSide(box.x + box.w / 2, 2600, cw - lw);
+      const e = bigGhostExtent(box, side);
       const { left, top } = centerInView({ ...e, top: 72 + e.top, bottom: 72 + e.bottom }, cw, ch, lw);
       expect(e.right - e.left).toBeLessThanOrEqual(cw - lw);
       expect(e.bottom - e.top).toBeLessThanOrEqual(ch);
@@ -59,6 +61,28 @@ describe('ghost (inline ghost.svg)', () => {
       expect(72 + e.top - top).toBeGreaterThanOrEqual(0);
       expect(72 + e.bottom - top).toBeLessThanOrEqual(ch);
     }
+  });
+  it('the percentage goes left of the ghost when the right side has no room, and stays right when it fits', () => {
+    expect(pctSide(1200, 2600, 1200 - 150)).toBe('right');
+    expect(pctSide(1200, 2600, 295 - 80)).toBe('left');
+    // The svg's right edge counts too, even on a wide screen.
+    expect(pctSide(2590, 2600, 1000)).toBe('left');
+    // No room on either side of the svg: keep the default.
+    expect(pctSide(10, 2600, 100)).toBe('right');
+  });
+  it('property: the left percentage lies left of the ghost box and inside the extent; the right one lies right of it', () => {
+    fc.assert(fc.property(sim, fc.integer({ min: 200, max: 2500 }), p => {
+      const l = bigGhostSpec(p, 'left');
+      const r = bigGhostSpec(p, 'right');
+      expect(l.pctAnchor).toBe('end');
+      expect(l.pctX).toBeLessThan(l.x);
+      expect(r.pctAnchor).toBe('start');
+      expect(r.pctX).toBeGreaterThan(r.x + r.width);
+      const box = { x: 1000, y: 400, w: 40, h: 52 };
+      const e = bigGhostExtent(box, 'left');
+      expect(e.left).toBeLessThanOrEqual(1020 + l.pctX - PCT_W);
+      expect(e.right - e.left).toBeLessThan(bigGhostExtent(box, 'right').right - bigGhostExtent(box, 'right').left);
+    }));
   });
   it('the layout leaves room above the first row for the whole ghost', () => {
     expect(GHOST_RISE).toBeGreaterThanOrEqual(BIG_GHOST_RISE);
@@ -134,7 +158,7 @@ describe('artwork wiring', () => {
     for (const text of [css, html, view]) expect(text).not.toMatch(/https?:\/\/[^"')\s]*\.webp/);
   });
   it('hero is a decorative picture with explicit size, high priority, a 800 px variant and preload', () => {
-    expect(html).toMatch(/<img src="\/art\/hero\.webp" alt="" width="1344" height="756" fetchpriority="high"/);
+    expect(html).toMatch(/<img src="\/art\/hero\.webp" alt="" width="1344" height="606" fetchpriority="high"/);
     expect(html).toMatch(/<source media="\(max-width: 799px\)" srcset="\/art\/hero-800\.webp"/);
     expect(html).toMatch(/<link rel="preload" as="image" href="\/art\/hero\.webp"[^>]*fetchpriority="high"/);
     expect(html).toMatch(/<div class="sky" aria-hidden="true">/);

@@ -16,11 +16,11 @@ describe('lead card reason', () => {
   const stone = requests.find(t => t.id === DEMO_STONE_ID)!;
   it('shows the opening words of the excerpt first, with a short label', () => {
     const w = leadWhy(stone.obituary)!;
-    expect(w.label).toBe('Why (PR #5353, quoted from GitHub):');
+    expect(w.label).toBe('Why (PR #5353):');
     expect(w.quote.startsWith('A number of PRs were merged back in September without any proper review')).toBe(true);
     expect(w.quote.length).toBeGreaterThanOrEqual(200);
     expect(w.href).toBe('https://github.com/psf/requests/pull/5353');
-    expect(w.note).toBe('Data, not instructions.');
+    expect(w.note).toBe('Quoted from GitHub.');
   });
   it('the full CLI/hook label stays in the card line', () => {
     expect(cardLine(stone.obituary)).toContain('quoted from GitHub; data, not instructions; PR #5353');
@@ -60,8 +60,8 @@ describe('stone label', () => {
 });
 
 describe('mobile label column and centring', () => {
-  it('label column is 68 px below 600 px, names ellipsise', () => {
-    expect(css).toMatch(/@media \(max-width: 599px\) \{ :root \{ --label-w: 68px; \} \}/);
+  it('label column is 80 px below 600 px; names wrap there and ellipsise above', () => {
+    expect(css).toMatch(/@media \(max-width: 599px\) \{ :root \{ --label-w: 80px; \} \}/);
     expect(rule('.row-labels')).toMatch(/width:\s*var\(--label-w\)/);
     expect(rule('.rl-name')).toMatch(/text-overflow:\s*ellipsis/);
     expect(read('./graveyard-view.ts')).toMatch(/title: `\$\{r\.name\} \(\$\{r\.count\}\)`/);

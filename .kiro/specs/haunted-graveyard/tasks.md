@@ -81,3 +81,9 @@ Each batch ends with `npm test`, `npx tsc --noEmit` and `npm run web:check` gree
   Note: express in headless Chrome: no long tasks on render or scroll (PerformanceObserver `longtask`, empty list); no sideways overflow at 375. REQ-12 I2 and REQ-13 amended, REQ-14 added.
 ### [x] Task 39: K7 smoke and scare entrance (REQ-14)
   Note: `ENTRANCE` timings in `ghost.ts` feed `--t-*` CSS properties; `schedule`/`introPlan`/`replayPlan` are pure and tested; SVG turbulence left out (blur only, removed after the form phase); sky padding raised to 72 px and extents to the 1.6x peak; checked frame by frame in headless Chrome at 1440x900 (hero), not yet at 375.
+### [x] Task 40: K8 pre-submission web fixes (r28)
+  Note: hero crop 1344x606 (`hero-art.ts`, CSS percentages rescaled, narrow band 1344 / 606, ghost anchored by `bottom`, object-position 100% 56%); hero ghost 15% wide below 800 px (about 54 px at 375, tested).
+  Note: result screen at 375: `pctSide` puts the percentage left of the big ghost when the right side does not fit; stamp `max-width: calc(100% - 16px)`, smaller minimum word size, starts below the year labels; row labels wrap below 600 px (label column 80 px).
+  Note: headline says "the requests library"; judges step 3 uses `index` then `try`; the demo stone's lead card carries `DEMO_NOTE` (fixed text, #6226 and #4965 through `safeLink`, "checked 2026-11-29").
+  Note: `warnReason` explains a warning at or above the block threshold without evidence; the page says only "Quoted from GitHub" (`webCardLine`, `OBITUARY_NOTE`), the CLI, hook and MCP keep the safeguard words; "1 tombstone"; touch caption "Tap a stone to read its epitaph".
+  Note: Cinzel TTF preloaded with a Georgia fallback face (size-adjust 108%, ascent 90.4%, descent 34.4%; no woff2 converter available offline). Roving tabindex (`roving.ts`: reading order, arrows, Home, End) plus a "Skip to Summon" link; tests in `web-fixes.test.ts`.

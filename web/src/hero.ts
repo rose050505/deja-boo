@@ -2,9 +2,8 @@ import { coverBox, parseObjectPosition, pupilOffset } from './alive.ts';
 import { mountGhost, type GhostHandle } from './ghost.ts';
 import { initParallax, prefersReduced } from './motion.ts';
 
-/** Size of hero.webp and hero-800.webp; the CSS places the stone, the moon and the ghost in percent of this box. */
-const HERO_W = 1344;
-const HERO_H = 756;
+import { HERO_H, HERO_W } from './hero-art.ts';
+
 /** The hero entrance starts this long after the picture is visible (ms). */
 const HERO_DELAY = 800;
 

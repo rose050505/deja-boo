@@ -75,6 +75,7 @@ describe('palette contrast (WCAG AA)', () => {
       it(`hero text ${fg} on the full scrim over the ${label} (${px}) >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, peak, px)))).toBeGreaterThanOrEqual(4.5));
     }
   }
+  // r28: the bottom 150 px of the picture were cropped. Re-measured on the cropped file: the left part, the top strip and the moon are unchanged or darker (the crop only removes pixels), so these worst cases still hold.
   // Header links sit on the picture at the top right (the moon is there: about rgb(248, 255, 255)) with their own slim navy backing; the brand sits on the left scrim.
   const linksAlpha = alphaOf(/\.links \{[^}]*?background: rgba\(11, 16, 32, ([0-9.]+)\)/);
   for (const [label, px] of [['top strip', [172, 185, 199]], ['moon', [248, 255, 255]]] as [string, Rgb][]) {
@@ -86,10 +87,10 @@ describe('palette contrast (WCAG AA)', () => {
   });
   it('below 800 px no text sits on the picture (band, then text on navy)', () => {
     const narrow = css.match(/@media \(max-width: 799px\) \{\n  \.stage \{ display: block[\s\S]*?\n\}\n/)?.[0] ?? '';
-    expect(narrow).toMatch(/\.sky \{ position: relative;[^}]*aspect-ratio: 16 \/ 9/);
+    expect(narrow).toMatch(/\.sky \{ position: relative;[^}]*aspect-ratio: 1344 \/ 606/);
     expect(narrow).toMatch(/\.hero \{ max-width: none/);
   });
-  // horizon.webp behind the graveyard: brightest blurred area about rgb(91, 100, 110), single brightest pixel rgb(119, 128, 141), under a 0.6 navy veil.
+  // horizon.webp (r28: right edge trimmed; the cropped file's brightest pixel is rgb(80, 91, 110), so the older worst case below is a safe upper bound) behind the graveyard: brightest blurred area about rgb(91, 100, 110), single brightest pixel rgb(119, 128, 141), under a 0.6 navy veil.
   const veil = alphaOf(/\.gy-wrap \{[^}]*?linear-gradient\(rgba\(11, 16, 32, ([0-9.]+)\), rgba\(11, 16, 32, \1\)\)/);
   it('the horizon veil exists', () => expect(veil).toBeGreaterThan(0));
   for (const [label, px] of [['brightest area', [91, 100, 110]], ['brightest pixel', [119, 128, 141]]] as [string, Rgb][]) {
