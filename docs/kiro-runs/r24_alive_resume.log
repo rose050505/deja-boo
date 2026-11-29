@@ -1,0 +1,180 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The hero ghost doesn't show. `place()` measures the layer while it is still `hidden` (`display: none`), so `clientWidth` is 0 and the layer never gets unhidden. I'll fix that.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Read File
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The BOO state, the stamp, the meter and the tooltip card all work. Next: 375 px, reduced motion, and express.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I ran a `git stash` on `web/` by mistake. I'll restore it right away and check that nothing was lost.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Everything is restored, including the new `hero.webp` and the deleted `ghost.webp`. Now the 375 px and reduced-motion screenshots.
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+Both cases look right. The ghost floats just above the haunted stone and stays clear of the stamp and the 95 % label. Next I'll write the spec batch K and update REQ-12 and REQ-13.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the final checks, cleanup and the commit.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+A, B and C are done and committed as `46a0849`, not pushed. `npm test` passes (789 tests), and `npx tsc --noEmit`, `tsc -p web`, `npm run build` and `npm run web:build` all pass.
+
+Your local Chrome blocks localhost, so I checked the page in Playwright's headless Chromium, which is not your browser.
+- **Hero:** at 1440×900, 1280×720 and 375×812, the ghost is hidden at about 1.3 s and floats on the cracked stone by 5 s.
+- **Graveyard after the demo button:** at 1440 I saw the BOO bubble, angry brows, BLOCK stamp, 95 % label and meter. At 375 the layout is the same, and 1280 with reduced motion shows the still idle pose.
+- **Overflow:** none at 375 px.
+- **Express:** a long-task observer recorded nothing during render or scroll.
+
+## What changed
+
+**The ghost (A)**
+- `ghost.ts` is the one component. It inlines `ghost.svg`, turns the part ids into classes, gives each copy its own ids, and drives the idle, BOO, block and warn states with classes. Ghosts that are off screen are paused.
+- I edited `ghost.svg` to add the calm brows and small mouth from your preview, plus pivot wrappers so the arms rotate about the shoulders. The look is unchanged.
+- **Hero:** the ghost sits behind the cracked stone, placed by the same cover/object-position math as the image. It is clipped to the stone's outline while it rises. After about 1 s it rises, says BOO and floats. The pupils follow the pointer by at most 2 px. It is a button labelled "Make the ghost say boo".
+- **Graveyard:** the first hit rises from behind the haunted stone, says BOO and goes idle, with the block or warn state. Other hits are the same ghost at 34 px, idle only.
+- `ghost.webp`, `GHOST_PATH`, the image fallback and its CSS are gone.
+
+**The page (B)**
+- Sections and panels fade in and rise once, 60 ms apart. Nothing is hidden without JS or under reduced motion.
+- The three hero numbers count up. The final value is the accessible text, and the animated copy is hidden from screen readers.
+- There are 11 CSS fireflies (6 in the hero picture, 5 over the graveyard frame), a 6 s moon glow, a 0.15× parallax on the hero picture and ghost, and a shimmer on the primary buttons.
+
+**Game feel (C)**
+- Summon and both demo buttons cast a 0.6 s ecto ring. The sample loads during the cast, so the result is never more than 0.6 s late.
+- The rising ghost throws up 8 dust particles once.
+- The lead evidence card has the similarity bar. Its markers come from `WARN_THRESHOLD` and `BLOCK_THRESHOLD`, and it has the text "95% similar; block threshold 70%, warn threshold 50%".
+- The stone tooltip is now an item card with the REVERT badge, and Esc still hides it.
+- With sound on, a soft "boo" chirp plays when the bubble appears.
+
+**Contrast:** the hero scrim was retuned to your new pixel values. The scrim itself didn't change, because it still passes AA at both values.
+
+**Tests:** the new `ghost.test.ts` and `alive.test.ts` cover the six items you listed (state classes, meter markers from config, count-up against `stats.json`, reduced motion, the button label, BOO as real text). `art.test.ts` and `contrast.test.ts` are updated.
+
+**Spec:** batch K is added as REQ-14 with Tasks 33–38 and a design section. REQ-12 I2 and REQ-13 are amended for the SVG ghost.
+
+## What I left out
+- **Fog parting** around the haunted stone after a summon.
+- **BOO under reduced motion:** the ghost shows the still idle pose and no bubble, which your brief allowed.
+- **Small ghosts:** they don't blink, and only the hero ghost follows the pointer.
+- **Run logs:** `docs/kiro-runs/r24_*` are not in the commit, following your earlier `cc:` commits.
+
+## Two things to know
+- While checking, I ran `git stash -- web` by mistake. I popped it straight away and confirmed every file was back, including the new hero pictures and the deleted `ghost.webp`. No work was lost.
+- A headless Firefox screenshot attempt hung. One snap Firefox process is still running and I don't have permission to kill it. It is harmless, but you may want to close it.
