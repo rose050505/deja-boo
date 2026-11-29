@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync, existsSync } from 'node:fs';
-import { pctSide, BIG_GHOST_GAP, BIG_GHOST_H, BIG_GHOST_PEAK_LEFT, BIG_GHOST_PEAK_RISE, BIG_GHOST_RISE, BIG_GHOST_W, CRACKED_STONE, GHOST_HEM_Y, GHOST_TOP_Y, GHOST_VB_H, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_GAP, SMALL_GHOST_H, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
+import { pctSide, BOO_REACH, BIG_GHOST_GAP, BIG_GHOST_H, BIG_GHOST_PEAK_LEFT, BIG_GHOST_PEAK_RISE, BIG_GHOST_RISE, BIG_GHOST_W, CRACKED_STONE, GHOST_HEM_Y, GHOST_TOP_Y, GHOST_VB_H, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_GAP, SMALL_GHOST_H, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
 import { ghostOpacity } from './summon.ts';
 import { GHOST_RISE, layoutStones } from './layout.ts';
 import { centerInView } from './first-screen.ts';
@@ -69,6 +69,21 @@ describe('ghost (inline ghost.svg)', () => {
     expect(pctSide(2590, 2600, 1000)).toBe('left');
     // No room on either side of the svg: keep the default.
     expect(pctSide(10, 2600, 100)).toBe('right');
+  });
+  it('the BOO bubble rides the percentage side: 375x812 (215 px visible) puts both on the left, 1440 keeps both on the right', () => {
+    expect(pctSide(1200, 2600, 295 - 80)).toBe('left');
+    expect(pctSide(1200, 2600, 1440 - 48 - 64 - 150)).toBe('right');
+    expect(BOO_REACH).toBeLessThan(BIG_GHOST_W / 2 + PCT_GAP + PCT_W);
+  });
+  it('property: on the chosen side the bubble at the 1.6x peak lies inside the extent, and inside the visible width whenever the picture fits at all', () => {
+    fc.assert(fc.property(fc.integer({ min: 0, max: 2600 }), fc.integer({ min: 200, max: 1500 }), (cx, visible) => {
+      const side = pctSide(cx, 2600, visible);
+      const e = bigGhostExtent({ x: cx - 26, y: 300, w: 52, h: 68 }, side);
+      if (side === 'right') expect(e.right).toBeGreaterThanOrEqual(cx + BOO_REACH);
+      else expect(e.left).toBeLessThanOrEqual(cx - BOO_REACH);
+      const roomed = side === 'left' ? cx - BOO_REACH >= 0 : cx + BOO_REACH <= 2600;
+      if (roomed && visible >= e.right - e.left) expect(e.right - e.left).toBeLessThanOrEqual(visible);
+    }));
   });
   it('property: the left percentage lies left of the ghost box and inside the extent; the right one lies right of it', () => {
     fc.assert(fc.property(sim, p => {

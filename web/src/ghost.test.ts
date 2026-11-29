@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync } from 'node:fs';
-import { BOO_TEXT, GHOST_PARTS, LUNGE_SCALE, SHAKE_MS, ghostClasses, ghostMarkup, introPlan, replayPlan, runSchedule, schedule, type GhostLevel, type GhostPhase } from './ghost.ts';
+import { BOO_END_MS, BOO_TEXT, GHOST_PARTS, LUNGE_SCALE, SHAKE_MS, ghostClasses, ghostMarkup, introPlan, replayPlan, runSchedule, schedule, type GhostLevel, type GhostPhase } from './ghost.ts';
 
 const phases = fc.constantFrom<GhostPhase>('hidden', 'smoke', 'form', 'scare', 'settle', 'idle');
 const levels = fc.constantFrom<GhostLevel>('block', 'warn', null);
@@ -107,5 +107,20 @@ describe('ghost markup', () => {
     expect(m).toMatch(new RegExp(`<text[^>]*font-family="Cinzel[^>]*>${BOO_TEXT}</text>`));
     expect(ghostMarkup('x', false)).not.toContain('<text');
     expect(BOO_TEXT).toBe('BOO!');
+  });
+  it('the left bubble is the right one mirrored about x 50: same text, text centre and path ends mirrored, tail on the left', () => {
+    const r = ghostMarkup('x', 'right');
+    const l = ghostMarkup('x', 'left');
+    expect(ghostMarkup('x', true)).toBe(r);
+    expect(l).toContain('g-bubble-l');
+    expect(r).not.toContain('g-bubble-l');
+    expect(l).toContain(`>${BOO_TEXT}</text>`);
+    expect(l).toMatch(/<text x="10"/);
+    expect(r).toMatch(/<text x="90"/);
+    const xs = (s: string): number[] => [...s.match(/<g class="g-bubble[^>]*><path d="([^"]*)"/)![1]!.matchAll(/[MHL](-?\d+)/g)].map(m => Number(m[1]));
+    expect(xs(l)).toEqual(xs(r).map(x => 100 - x));
+  });
+  it('the stamp lands after the bubble is gone', () => {
+    expect(BOO_END_MS).toBe(2500);
   });
 });

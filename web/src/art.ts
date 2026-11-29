@@ -25,6 +25,11 @@ export const BIG_GHOST_PEAK_LEFT = 120;
 /** Gap between the big ghost and the big percentage, and the width reserved for "100%" at 22px bold. */
 export const PCT_GAP = 8;
 export const PCT_W = 60;
+/**
+ * How far the BOO bubble reaches sideways from the stone's centre at the 1.6x peak. Bubble edge 66 units from the ghost's centre (of 116) = 70.6 px, times 1.6 = 113 px, plus the 4% lunge shift (5 px) toward the left.
+ * The bubble rides the same side as the percentage (see pctSide), so it is never cut when the percentage is not.
+ */
+export const BOO_REACH = 118;
 /** The big percentage baseline, relative to the stone's top edge. */
 export const PCT_BASELINE = -40;
 /** The small ghost (every hit after the first): same drawing, about 34 px wide, floating over the stone top. */
@@ -57,11 +62,11 @@ export interface GhostSpec {
   pctAnchor: 'start' | 'end';
 }
 
-/** Which side of the big ghost the percentage is written on. */
+/** Which side of the big ghost the percentage and the BOO bubble are on. */
 export type PctSide = 'right' | 'left';
 
 /**
- * Side for the big percentage. Invariant: `right` whenever the whole picture (lunge peak on the left, ghost, percentage on the right) fits the visible width and the svg has room right of the stone;
+ * Side for the big percentage and the BOO bubble (the bubble reaches BOO_REACH, less than the percentage's reach, so it fits wherever the percentage does). Invariant: `right` whenever the whole picture (lunge peak on the left, ghost, percentage on the right) fits the visible width and the svg has room right of the stone;
  * otherwise `left` when the svg has room left of the stone; otherwise `right`.
  */
 export function pctSide(stoneCx: number, svgWidth: number, visibleWidth: number): PctSide {
@@ -84,13 +89,13 @@ export function bigGhostSpec(similarity: number, side: PctSide = 'right'): Ghost
   };
 }
 
-/** Scroll-content extent (before the sky padding) of the stone, the whole big ghost at its 1.6x peak and its percentage. Invariant: contains the stone box, the ghost box above the stone, the peak of the lunge and the percentage on the given side. */
+/** Scroll-content extent (before the sky padding) of the stone, the whole big ghost at its 1.6x peak and its percentage. Invariant: contains the stone box, the ghost box above the stone, the peak of the lunge and the percentage and the BOO bubble on the given side. */
 export function bigGhostExtent(box: { x: number; y: number; w: number; h: number }, side: PctSide = 'right'): Extent {
   const cx = box.x + box.w / 2;
   const beside = BIG_GHOST_W / 2 + PCT_GAP + PCT_W;
   return {
-    left: Math.min(cx - (side === 'left' ? Math.max(BIG_GHOST_PEAK_LEFT, beside) : BIG_GHOST_PEAK_LEFT), box.x),
-    right: Math.max(cx + (side === 'left' ? BIG_GHOST_W / 2 : beside), box.x + box.w),
+    left: Math.min(cx - (side === 'left' ? Math.max(BIG_GHOST_PEAK_LEFT, beside, BOO_REACH) : BIG_GHOST_PEAK_LEFT), box.x),
+    right: Math.max(cx + (side === 'left' ? BIG_GHOST_W / 2 : Math.max(beside, BOO_REACH)), box.x + box.w),
     top: box.y - BIG_GHOST_PEAK_RISE,
     bottom: box.y + box.h,
   };

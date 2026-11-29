@@ -316,6 +316,7 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
 .g-hidden { translate: 0 125%; opacity: 0; }
 .g-small .g-glow { filter: none; }
 .g-bubble { transform-box: fill-box; transform-origin: 15% 100%; }
+.g-bubble-l { transform-origin: 85% 100%; }
 /* A warn is the softer ghost: no red line, only the ecto glow. Blood red stays with blocks. */
 .lv-warn .g-deleted, .lv-warn .g-strike { stroke: var(--mist); }
 
@@ -366,7 +367,8 @@ dialog h4 { font: 700 0.8125rem system-ui, sans-serif; text-transform: uppercase
   .stone.haunted { animation: shake 0.4s 2; }
   .stone.haunted.cracked .sprite { animation: crack-flash 0.9s ease-out 2; }
   .edge-block { animation: edge-flash 1s ease-out both; }
-  .stamp { animation: stamp-in 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both, stamp-out 0.8s ease 3.4s forwards; }
+  /* The stamp lands after the BOO bubble has gone (BOO_END_MS = 2.5 s in ghost.ts), so the two never overlap; it stays about 3 s. */
+  .stamp { animation: stamp-in 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) 2.5s both, stamp-out 0.8s ease 5.9s forwards; }
   .fog-base { animation: fog-slide 90s linear infinite; }
   .gy-wrap.foggy .fog { animation: drift 9s ease-in-out infinite alternate; }
   .sky .stars { animation: twinkle 5s ease-in-out infinite alternate; }

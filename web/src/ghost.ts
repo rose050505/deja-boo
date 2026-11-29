@@ -18,6 +18,8 @@ export const SMALL_SMOKE_MS = 600;
 export const SHAKE_MS = 150;
 /** How big the lunge grows (from the ghost's centre). Art extents and the centring in art.ts use the same number. */
 export const LUNGE_SCALE = 1.6;
+/** The BOO bubble is on screen from the scare to the end of the settle. From the start of the entrance that is at most this long. */
+export const BOO_END_MS = ENTRANCE.hidden + ENTRANCE.smoke + ENTRANCE.form + ENTRANCE.scare + ENTRANCE.settle;
 /** Smoke puffs are removed this long after the entrance starts. */
 export const PUFF_LIFE_MS = 2200;
 /** Under reduced motion a click holds the BOO pose this long (no movement). */
@@ -73,18 +75,23 @@ export function ghostClasses(s: GhostState): string[] {
   return ['ghost-anim', `g-${s.size}`, `g-${phase}`, ...(phase === 'idle' ? [] : ['g-entering']), ...(phase === 'scare' || phase === 'settle' ? ['g-boo'] : []), ...(s.level === null || s.size === 'small' ? [] : [`lv-${s.level}`]), ...(s.reduced ? ['g-still'] : [])];
 }
 
-/** The speech bubble drawn beside the head, in the ghost's own units. Real text, Cinzel. */
-const BUBBLE = `<g class="g-bubble"><path d="M70 -16 H110 a6 6 0 0 1 6 6 V2 a6 6 0 0 1 -6 6 H80 L70 18 L72 8 H70 a6 6 0 0 1 -6 -6 V-10 a6 6 0 0 1 6 -6 Z" fill="#e8e2d0"/><text x="90" y="1" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="14" letter-spacing="1" fill="#0b1020">${BOO_TEXT}</text></g>`;
+/** The speech bubble drawn beside the head, in the ghost's own units. Real text, Cinzel. The left one is the right one mirrored about the ghost's centre (x 50). */
+const BUBBLE_PATH = {
+  right: 'M70 -16 H110 a6 6 0 0 1 6 6 V2 a6 6 0 0 1 -6 6 H80 L70 18 L72 8 H70 a6 6 0 0 1 -6 -6 V-10 a6 6 0 0 1 6 -6 Z',
+  left: 'M30 -16 H-10 a6 6 0 0 0 -6 6 V2 a6 6 0 0 0 6 6 H20 L30 18 L28 8 H30 a6 6 0 0 0 6 -6 V-10 a6 6 0 0 0 -6 -6 Z',
+} as const;
+export type BubbleSide = keyof typeof BUBBLE_PATH;
+const bubble = (side: BubbleSide): string => `<g class="g-bubble${side === 'left' ? ' g-bubble-l' : ''}"><path d="${BUBBLE_PATH[side]}" fill="#e8e2d0"/><text x="${side === 'left' ? 10 : 90}" y="1" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="14" letter-spacing="1" fill="#0b1020">${BOO_TEXT}</text></g>`;
 
 /**
- * The inline SVG of one ghost. Invariant: every gradient/filter id carries `uid`, so two ghosts on one page never share an id; no id of a part is left (they are classes); the BOO text is real text and only present when asked for.
+ * The inline SVG of one ghost. Invariant: every gradient/filter id carries `uid`, so two ghosts on one page never share an id; no id of a part is left (they are classes); the BOO text is real text and only present when asked for, on the right of the head unless `left` is asked for.
  */
-export function ghostMarkup(uid: string, withBubble: boolean): string {
+export function ghostMarkup(uid: string, withBubble: boolean | BubbleSide): string {
   const parts = new Set<string>(GHOST_PARTS);
   let svg = raw.replace(/<!--[\s\S]*?-->/g, '').trim()
     .replace(/dbg-(body|glow)/g, `dbg-$1-${uid}`)
     .replace(/ id="([a-z-]+)"/g, (m, id: string) => (parts.has(id) ? ` class="g-${id}"` : m));
-  if (withBubble) svg = svg.replace('</svg>', `${BUBBLE}</svg>`);
+  if (withBubble) svg = svg.replace('</svg>', `${bubble(withBubble === 'left' ? 'left' : 'right')}</svg>`);
   return svg;
 }
 
@@ -107,6 +114,8 @@ export interface GhostOptions {
   onPhase?: (phase: GhostPhase) => void;
   /** The frame that gives a very short shake (SHAKE_MS) at the scare. */
   frame?: Element;
+  /** Side of the BOO bubble (big ghosts). Default right. */
+  bubble?: BubbleSide;
   /** Where the smoke puffs rise from (the stone's top edge). Big ghosts only; none under reduced motion. */
   puffs?: Element;
 }
@@ -155,7 +164,7 @@ function watchVisibility(el: Element): () => void {
 export function mountGhost(wrap: Element, o: GhostOptions): GhostHandle {
   const uid = `gh${++counter}`;
   const tpl = document.createElement('template');
-  tpl.innerHTML = ghostMarkup(uid, o.size === 'big');
+  tpl.innerHTML = ghostMarkup(uid, o.size === 'big' ? o.bubble ?? true : false);
   const svg = tpl.content.firstElementChild as SVGSVGElement;
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');

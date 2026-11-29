@@ -119,7 +119,7 @@ function ghostGlyph(similarity: number, box: { x: number; y: number; w: number }
   const onPhase = (p: string): void => { if (p !== 'hidden' && p !== 'smoke') holder.removeAttribute('clip-path'); };
   o.live.push(mountGhost(anim, {
     size: big ? 'big' : 'small', level: big ? level ?? null : null, reduced: reducedMotion, place, delay: big ? 0 : 250, onPhase,
-    ...(big ? { frame: o.frame } : {}), ...(puffs ? { puffs } : {}), ...(o.onBoo ? { onBoo: o.onBoo } : {}),
+    ...(big ? { frame: o.frame, bubble: side } : {}), ...(puffs ? { puffs } : {}), ...(o.onBoo ? { onBoo: o.onBoo } : {}),
   }));
   root.append(s('text', { x: g.pctX, y: g.pctY, 'text-anchor': g.pctAnchor, class: big ? 'ghost-pct big' : 'ghost-pct' }, g.pct));
   return root;
