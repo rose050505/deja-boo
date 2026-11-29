@@ -4,7 +4,7 @@ import type { Link, ObituaryFile, Tombstone } from '../core/types.js';
 import type { FetchOutcome, GitHubFetcher } from './github.js';
 import { runObituary } from './run.js';
 import { selectCommits } from './select.js';
-import { parseObituaryFile } from '../core/obituary.js';
+import { excerptSource, parseObituaryFile } from '../core/obituary.js';
 
 const repo = { owner: 'o', name: 'r' };
 const sha = (n: number): string => n.toString(16).padStart(40, '0');
@@ -183,7 +183,6 @@ function world(bodies: (string | null)[], rateLimitAt?: number) {
   };
   return { fetcher, calls, bodiesSeen };
 }
-const collapse = (s: string | null): string => (s ?? '').replace(/\s+/g, ' ').trim();
 
 describe('runObituary properties', () => {
   const bodiesArb = fc.array(bodyArb, { minLength: 1, maxLength: 4 });
@@ -208,7 +207,7 @@ describe('runObituary properties', () => {
       const { file } = await run(ts, w.fetcher);
       for (const e of Object.values(file)) {
         for (const [key, r] of [...(e.pr ? [[`pr${e.pr.number}`, e.pr] as const] : []), ...e.issues.map(i => [`issue${i.number}`, i] as const)]) {
-          const c = collapse(w.bodiesSeen.get(key) ?? null);
+          const c = excerptSource(w.bodiesSeen.get(key) ?? null);
           expect(c.startsWith(r.excerpt)).toBe(true);
           expect(r.truncated).toBe(c.length > r.excerpt.length);
           expect(r.excerpt.length).toBeLessThanOrEqual(400);

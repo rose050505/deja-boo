@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { entryFromGitHub, hasObituaryText, makeExcerpt, obituaryLine, pickPullRequest, pullCandidatesFromGitHub, type PullCandidate } from './obituary.js';
+import { entryFromGitHub, excerptSource, hasObituaryText, makeExcerpt, obituaryLine, sanitizeText, pickPullRequest, pullCandidatesFromGitHub, type PullCandidate } from './obituary.js';
 import type { Obituary, ObituaryRef } from './types.js';
 
-const collapse = (s: string): string => s.replace(/\s+/g, ' ').trim();
 const ref = (over: Partial<ObituaryRef> = {}): ObituaryRef => ({ number: 5353, url: 'https://github.com/psf/requests/pull/5353', title: 't', excerpt: 'A reason', truncated: false, ...over });
 const obit = (over: Partial<Obituary> = {}): Obituary => ({ pr: ref(), issues: [], fetchedAt: '2026-01-02T03:04:05.000Z', ...over });
+
+const INVISIBLE = ['\u00AD', '\u200B', '\u200C', '\u200D', '\u200E', '\u200F', '\u202A', '\u202E', '\u2060', '\u2061', '\u2064', '\u2066', '\u2069', '\uFEFF'];
 
 describe('makeExcerpt', () => {
   it('handles empty and null bodies', () => {
@@ -28,11 +29,28 @@ describe('makeExcerpt', () => {
     expect(r.excerpt).toBe('a'.repeat(399));
     expect(r.truncated).toBe(true);
   });
-  it('property: prefix of the collapsed body, length <= 400, no split pair, truncated iff longer', () => {
+  it('removes invisible format characters; they never become a space', () => {
+    for (const ch of INVISIBLE) {
+      expect(makeExcerpt(ch)).toEqual({ excerpt: '', truncated: false });
+      expect(makeExcerpt(ch + 'ab')).toEqual({ excerpt: 'ab', truncated: false });
+      expect(makeExcerpt('ab' + ch)).toEqual({ excerpt: 'ab', truncated: false });
+      expect(makeExcerpt('a' + ch + 'b')).toEqual({ excerpt: 'ab', truncated: false });
+      expect(makeExcerpt('a ' + ch + ' b')).toEqual({ excerpt: 'a b', truncated: false });
+      expect(makeExcerpt(ch + ' ' + ch + '\n' + ch)).toEqual({ excerpt: '', truncated: false });
+    }
+  });
+  it('a body empty after cleaning gives no excerpt, so hasObituaryText is false (history gives no reason)', () => {
+    const { excerpt, truncated } = makeExcerpt('\u2060\u200B <!-- template --> \n- [ ] done');
+    expect({ excerpt, truncated }).toEqual({ excerpt: '', truncated: false });
+    expect(hasObituaryText(obit({ pr: ref({ excerpt, truncated }) }))).toBe(false);
+  });
+  it('property: prefix of the cleaned body, length <= 400, no split pair, truncated iff longer', () => {
+    const chunk = fc.oneof(fc.string({ maxLength: 20 }), fc.constantFrom(...INVISIBLE, ' ', '\n'));
+    const mixed = fc.array(chunk, { maxLength: 150 }).map(a => a.join(''));
     fc.assert(
-      fc.property(fc.oneof(fc.string({ maxLength: 900 }), fc.fullUnicodeString({ maxLength: 500 })), body => {
+      fc.property(fc.oneof(fc.string({ maxLength: 900 }), fc.fullUnicodeString({ maxLength: 500 }), mixed), body => {
         const { excerpt, truncated } = makeExcerpt(body);
-        const c = collapse(body);
+        const c = excerptSource(body);
         expect(c.startsWith(excerpt)).toBe(true);
         expect(excerpt.length).toBeLessThanOrEqual(400);
         if (excerpt.length > 0) {
@@ -69,7 +87,7 @@ describe('hasObituaryText and obituaryLine', () => {
   it('property: length <= max and empty iff no text', () => {
     fc.assert(
       fc.property(fc.fullUnicodeString({ maxLength: 400 }), fc.boolean(), fc.integer({ min: 0, max: 600 }), (excerpt, truncated, max) => {
-        const o = obit({ pr: ref({ excerpt: collapse(excerpt), truncated }) });
+        const o = obit({ pr: ref({ excerpt: sanitizeText(excerpt), truncated }) });
         const line = obituaryLine(o, max);
         expect(line.length).toBeLessThanOrEqual(max);
         if (!hasObituaryText(o)) expect(line).toBe('');

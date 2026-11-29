@@ -16,13 +16,14 @@ function cut(text: string, max: number): string {
 }
 
 /**
- * Collapse whitespace runs (including control whitespace such as newlines and U+0085) to one space, then remove every other control (`\p{Cc}`) and format (`\p{Cf}`, e.g. bidi and zero-width) character.
+ * Remove every format character (`\p{Cf}`: zero-width, U+2060, U+FEFF, U+00AD, bidi) first, so none of them becomes a space; then collapse whitespace runs (including newlines and U+0085) to one space and remove the remaining controls (`\p{Cc}`).
  * Invariant: the result has no `\p{Cc}` or `\p{Cf}` character, no whitespace run, no leading or trailing space, and `sanitizeText` is idempotent.
  */
 export function sanitizeText(text: string): string {
   return text
+    .replace(/\p{Cf}/gu, '')
     .replace(/[\s\u0085]+/gu, ' ')
-    .replace(/[\p{Cc}\p{Cf}]/gu, '')
+    .replace(/\p{Cc}/gu, '')
     .replace(/ {2,}/g, ' ')
     .trim();
 }
@@ -40,11 +41,19 @@ export function cleanBody(body: string): string {
 }
 
 /**
- * Clean the body (`cleanBody`), sanitize it (`sanitizeText`) and take the first 400 code units without splitting a surrogate pair.
+ * The text an excerpt is cut from: `sanitizeText(cleanBody(body))`, the one definition shared by `makeExcerpt` and its tests.
+ * Invariant: idempotent, and a null or undefined body gives ''.
+ */
+export function excerptSource(body: string | null | undefined): string {
+  return sanitizeText(cleanBody(body ?? ''));
+}
+
+/**
+ * Clean the body (`excerptSource`) and take the first 400 code units without splitting a surrogate pair.
  * Invariant: `excerpt` is a prefix of the cleaned, sanitized body with length <= 400, and `truncated` is true iff that text is longer.
  */
 export function makeExcerpt(body: string | null | undefined): { excerpt: string; truncated: boolean } {
-  const collapsed = sanitizeText(cleanBody(body ?? ''));
+  const collapsed = excerptSource(body);
   const excerpt = cut(collapsed, EXCERPT_MAX);
   return { excerpt, truncated: collapsed.length > excerpt.length };
 }
