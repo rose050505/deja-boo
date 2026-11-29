@@ -1,0 +1,136 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Body text length 36: the page isn't the app. Check what's served.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Preview server is gone. Commit only my files (the untracked docs/ files aren't mine).
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I fixed both problems in commit 5d7f383, but I couldn't check them in a browser. The headless Chrome here refuses every localhost URL (`ERR_BLOCKED_BY_ADMINISTRATOR`). I didn't try to get around that policy, so please eyeball 375×812, 800 and 1440×900 yourself. The fix rests on measurements and geometry from the code.
+
+- **Bubble side:** the BOO bubble now sits on the same side as the percentage, chosen by `pctSide`. At 375×812 the visible width is about 215 px, so both go left. At 1440×900 both stay right. Left and right bubbles are mirror images of each other, and the extent used for centring now includes the bubble's reach (`BOO_REACH` = 118 px at the 1.6× peak).
+- **Stamp:** the BLOCKED/WARN stamp now fades in at 2.5 s, after the bubble is gone. It stays visible about 3 s, so it fades out later than before (5.9 s instead of 3.4 s). The sound and red edge flash still fire at the start, ahead of the stamp. With reduced motion the stamp is still shown at once, and I didn't check whether it can overlap the held BOO pose there.
+- **Hero ghost:** I left it alone. From the CSS at 375 px, its bubble peaks about 351 px from the left of a 375 px layer, so it fits.
+- **Tests:** new tests cover the side choice with a property test, the mirrored bubble, and the stamp delay being at least `BOO_END_MS`.
+- **CI:** `npm test` (884 tests), `npx tsc --noEmit`, `npm run web:check`, `npm run build` and `npm run web:build` all pass.
+- **Not committed:** `docs/kiro-runs/r31_bubble*` were already untracked, so I left them. I didn't push or touch README or docs.

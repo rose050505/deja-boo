@@ -74,6 +74,7 @@ This folder keeps the console output of those runs, together with the reviewer p
 | `r28_web_fixes.log` | `r28_web_fixes_prompt.md` | Web fixes from the same review: cropped hero (no Gemini corner mark), 375 px result screen, headline wording, the #4965 demo note, `try` in the judges strip, warn reason, wording, mobile ghost, font preload, skip link and roving tabindex |
 | `r29_numbers.log` | `r29_numbers_prompt.md` | Headline cards after the second AI reviewer's labels: 24 real, 10 via Revert (8 real); `revivalsViaRevertAllTombstones` |
 | `r30_web_types.log` | `r30_web_types_prompt.md` | Two test type errors from r28/r29 that `npm run web:check` caught in CI (the Pages deploy for 617dbe3 failed); fixed, and `web:check` added to Kiro's own checks |
+| `r31_bubble.log` | `r31_bubble_prompt.md` | The BOO bubble was cut off at the right edge at 375 px and overlapped the stamp: it now follows the percentage side, and the stamp lands after the bubble |
 | `experiments/E1a.log` … `E3.log` | (script in the reviewer's workspace, described in `research/agent-experiments.md`) | Experiments for the review's questions: instruction only (no guard) ×2, vague prompt with and without the guard |
 
 ## Rehearsals: Kiro as the test subject
