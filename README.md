@@ -93,5 +93,7 @@ A static page that draws the graveyard and runs the detector in the browser. Dro
 
 `.github/workflows/pages.yml` deploys `web/` to GitHub Pages under `/deja-boo/`: https://rose050505.github.io/deja-boo/
 
+**Artwork.** The hero picture, the big ghost, the horizon behind the graveyard and the granite texture are AI-generated images. The team made them with Google Gemini on 2026-11-29. They are 124 KB in total, as WebP files in `web/public/art/`. The originals, prompts and licence note are in [`docs/art/`](docs/art/README.md). No stock photos or third-party art are used. If a picture fails to load, the page falls back to its CSS/SVG look. The title font is Cinzel (SIL OFL), committed in `web/public/fonts/`.
+
 ## License
-[MIT](LICENSE)
+[MIT](LICENSE). The AI-generated artwork is published under the same licence, as far as the generator's terms allow ([`docs/art/`](docs/art/README.md)). Cinzel is under the SIL Open Font License.
