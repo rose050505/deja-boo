@@ -52,8 +52,8 @@ describe('count-up', () => {
     const c = countTargets(stats);
     expect(c.commits).toBe(stats.commits);
     expect(c.comebacks).toBe(stats.revivalsAllTombstones ?? stats.revivals);
-    expect(c.viaRevert).toBe(stats.revivalsViaRevert);
-    expect(c).toEqual({ commits: n.commits, comebacks: n.comebacks ?? stats.revivals, viaRevert: n.viaRevert });
+    expect(c.viaRevert).toBe(stats.revivalsViaRevertAllTombstones ?? stats.revivalsViaRevert);
+    expect(c).toEqual({ commits: n.commits, comebacks: n.comebacks ?? stats.revivals, viaRevert: n.viaRevert ?? stats.revivalsViaRevert });
   });
   it('the final value is the accessible text; the animated copy is aria-hidden', () => {
     const main = read('./main.ts');

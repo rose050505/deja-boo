@@ -3,11 +3,17 @@ import { epitaph, isCracked } from './layout.ts';
 import { DEMO_REPO, DEMO_STONE_ID } from './demo-snippet.ts';
 
 /**
- * Comebacks a reviewer opened in git and confirmed real. Not in stats.json.
- * Source: research/labels/ and the README line in "Why it matters" ("26 comebacks, 20 confirmed real by a reviewer").
+ * Comebacks that an AI reviewer opened in git and labelled real. Not in stats.json.
+ * Source: research/labels/ and the README line in "Why it matters" ("36 comebacks, 24 confirmed real, 3 ambiguous, 9 false; 8 of the 10 via Revert are real").
  * A test checks that this number is still the one the README quotes.
  */
-export const CONFIRMED_REAL = 20;
+export const CONFIRMED_REAL = 24;
+
+/**
+ * Of the comebacks via Revert (all tombstones), those labelled real. Not in stats.json.
+ * Source: research/labels/, counted by `python3 research/scripts/event-labels.py <dir with the six graveyards>`.
+ */
+export const CONFIRMED_REAL_VIA_REVERT = 8;
 
 export const EVIDENCE = {
   labels: 'https://github.com/rose050505/deja-boo/tree/main/research/labels',
@@ -21,16 +27,19 @@ export interface Headline {
   /** Comebacks of all mined tombstones; null when stats.json does not carry the number. */
   comebacks: number | null;
   confirmedReal: number;
-  viaRevert: number;
+  confirmedRealViaRevert: number;
+  /** Comebacks via Revert of all mined tombstones; null when stats.json does not carry the number. */
+  viaRevert: number | null;
 }
 
-/** The three headline numbers. Invariant: every field except `confirmedReal` is copied from `stats`, never recomputed or defaulted. */
+/** The three headline numbers. Invariant: every field except the two confirmed counts is copied from `stats`, never recomputed or defaulted. */
 export function headlineNumbers(stats: SiteStats): Headline {
   return {
     commits: stats.commits,
     comebacks: stats.revivalsAllTombstones ?? null,
     confirmedReal: CONFIRMED_REAL,
-    viaRevert: stats.revivalsViaRevert,
+    confirmedRealViaRevert: CONFIRMED_REAL_VIA_REVERT,
+    viaRevert: stats.revivalsViaRevertAllTombstones ?? null,
   };
 }
 

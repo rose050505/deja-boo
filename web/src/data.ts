@@ -22,6 +22,8 @@ export interface SiteStats {
   medianRevivalGapDays: number | null;
   /** Revival events of all mined tombstones, including those still alive at HEAD that the page does not list. */
   revivalsAllTombstones?: number;
+  /** Revival events via Revert of all mined tombstones (same basis as revivalsAllTombstones). */
+  revivalsViaRevertAllTombstones?: number;
 }
 
 async function getJson<T>(path: string): Promise<T> {

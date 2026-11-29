@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import fc from 'fast-check';
-import { CONFIRMED_REAL, centerInView, headlineNumbers, initialStoneId, tipPosition, tooltipFor } from './first-screen.ts';
+import { CONFIRMED_REAL, CONFIRMED_REAL_VIA_REVERT, centerInView, headlineNumbers, initialStoneId, tipPosition, tooltipFor } from './first-screen.ts';
 import { DEMO_STONE_ID } from './demo-snippet.ts';
 import { epitaph } from './layout.ts';
 import type { SiteStats, WebTombstone } from './data.ts';
@@ -16,13 +16,14 @@ describe('headline numbers', () => {
     const n = headlineNumbers(stats);
     expect(n.commits).toBe(stats.commits);
     expect(n.comebacks).toBe(stats.revivalsAllTombstones);
-    expect(n.viaRevert).toBe(stats.revivalsViaRevert);
+    expect(n.viaRevert).toBe(stats.revivalsViaRevertAllTombstones);
     expect(n.confirmedReal).toBe(CONFIRMED_REAL);
+    expect(n.confirmedRealViaRevert).toBe(CONFIRMED_REAL_VIA_REVERT);
   });
   it('match the README "Why it matters" line', () => {
     const n = headlineNumbers(stats);
-    expect(readme).toContain(`${n.comebacks} comebacks, ${CONFIRMED_REAL} confirmed real by a reviewer`);
-    expect(readme).toContain(`all ${n.viaRevert} via Revert are real`);
+    expect(readme).toContain(`${n.comebacks} comebacks, ${CONFIRMED_REAL} confirmed real`);
+    expect(readme).toContain(`${CONFIRMED_REAL_VIA_REVERT} of the ${n.viaRevert} via Revert are real`);
     expect(readme).toContain(`${n.commits.toLocaleString('en-US')} commits`);
   });
   it('never invents a comeback count', () => {

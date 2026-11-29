@@ -52,8 +52,8 @@ function renderStats(el: HTMLElement, more: HTMLElement, st: SiteStats): void {
       countCard(c.commits, 'commits walked, in ', String(st.repos), ' public repos'),
       n.comebacks === null
         ? countCard(c.comebacks, 'comebacks found in history')
-        : countCard(c.comebacks, 'comebacks found; ', fmt(n.confirmedReal), ' confirmed real by a reviewer (', ext(EVIDENCE.labels, 'labels'), ')'),
-      countCard(c.viaRevert, 'comebacks via Revert, all real (', ext(EVIDENCE.readme, 'README'), ')'),
+        : countCard(c.comebacks, 'comebacks found; ', fmt(n.confirmedReal), ' confirmed real by an AI reviewer (', ext(EVIDENCE.labels, 'labels'), ')'),
+      countCard(c.viaRevert, 'comebacks via Revert, ', fmt(n.confirmedRealViaRevert), ' real (', ext(EVIDENCE.labels, 'labels'), ')'),
     ),
   );
   const items: [string, string][] = [
@@ -72,7 +72,7 @@ function renderStats(el: HTMLElement, more: HTMLElement, st: SiteStats): void {
       st.revivalsAllTombstones !== undefined && st.revivalsAllTombstones !== st.revivals
         ? ` The list leaves out tombstones whose code is still alive at HEAD; counting their revivals too gives ${fmt(st.revivalsAllTombstones)}.`
         : ''}`),
-    h('p', { class: 'muted small' }, `${fmt(n.confirmedReal)} confirmed real is the reviewer's count, not in stats.json: see `, ext(EVIDENCE.labels, 'research/labels/'), ' and the ', ext(EVIDENCE.readme, 'README'), '.'),
+    h('p', { class: 'muted small' }, `${fmt(n.confirmedReal)} confirmed real (${fmt(n.confirmedRealViaRevert)} of the Reverts) is the AI reviewers' count, not in stats.json: see `, ext(EVIDENCE.labels, 'research/labels/'), ' and the ', ext(EVIDENCE.readme, 'README'), '.'),
   );
 }
 

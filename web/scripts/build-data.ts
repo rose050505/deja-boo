@@ -140,6 +140,7 @@ async function main(): Promise<void> {
         revivalsViaRevert: shown.revivalsViaRevert,
         medianRevivalGapDays: shown.medianRevivalGapDays,
         revivalsAllTombstones: total.revivals,
+        revivalsViaRevertAllTombstones: total.revivalsViaRevert,
         perRepo,
       }),
     );

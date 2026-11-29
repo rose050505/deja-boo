@@ -26,7 +26,7 @@ export function countValue(to: number, progress: number): number {
 /** The three hero numbers as the count-up animates them. Invariant: each equals what `headlineNumbers` gives for the same stats (null stays null: that card counts `stats.revivals`). */
 export function countTargets(stats: SiteStats): { commits: number; comebacks: number; viaRevert: number } {
   const n = headlineNumbers(stats);
-  return { commits: n.commits, comebacks: n.comebacks ?? stats.revivals, viaRevert: n.viaRevert };
+  return { commits: n.commits, comebacks: n.comebacks ?? stats.revivals, viaRevert: n.viaRevert ?? stats.revivalsViaRevert };
 }
 
 /** Vertical shift of the hero picture for a scroll offset. Invariant: 0 at the top, never negative, 0.15 x scroll, capped at `limit` px. */
