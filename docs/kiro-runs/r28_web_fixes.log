@@ -1,0 +1,282 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by looking at the repo state.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Too much at once; reading in pieces.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the new test file.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Vite is already gone. Cleaning up and committing.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All ten fixes are in commit `049c548` (not pushed). `npm test` passes except the README "Why-it-matters" test, which I left alone. `npx tsc --noEmit`, `npm run build` and `npm run web:build` pass. The three cropped images are in the commit.
+
+I did the browser checks in Playwright's Chromium at 1440×900 and 375×812, plus 1280 and 800 for the hero. `google-chrome` is blocked by an admin policy here.
+
+1. **Hero crop.** The size constants now live in `web/src/hero-art.ts` as 1344×606. A test reads the three WebP headers and checks them against the constants.
+   - The clip polygon, glow and firefly percentages are rescaled for the new height.
+   - The `<img>` height and the narrow band's aspect ratio (`1344 / 606`) are updated.
+   - The ghost is now anchored with `bottom`, so it stays on the stone whatever the height.
+   - I set `object-position` to `100% 56%` so the view at 1440 matches the old one.
+   - The ghost rises from behind the cracked stone at 1440, 1280, 800 and 375.
+   - The contrast values are unchanged. The crop only removes pixels, so the old worst cases are still upper bounds, and I noted the new measurements in the test.
+   - The preload hints carry no dimensions, so they needed no change.
+2. **375 result screen.** `pctSide` puts the percentage left of the ghost when the right side doesn't fit. The stamp has `max-width: calc(100% - 16px)` and a smaller minimum word size, and it starts below the year labels at 375 and 1440. Row labels wrap, so the name no longer collapses to "R•••". I widened the label column from 68 px to 80 px for that, and updated the old test that pinned 68.
+3. **Headline.** It now reads "Kiro rewrote code that the requests library reverted in 2020." No `og:` or `twitter:` meta quoted it, so none changed.
+4. **Demo note.** `DEMO_NOTE` sits in `demo-snippet.ts` and appears only on the lead card for `DEMO_STONE_ID`. #6226 and #4965 go through `safeLink`.
+5. **Judges step 3.** It uses `index`, then `try`, with the "10–30 s" timing, and keeps the setup link.
+6. **Block needs a reason.** `warnReason` adds your sentence to the card for a warn at or above the block threshold with no evidence.
+7. **Wording.**
+   - The page shows "Quoted from GitHub". The label became "Why (PR #5353):", so it isn't printed twice.
+   - The CLI, hook and MCP strings are unchanged, and the quote-safety cleaning is untouched.
+   - "1 tombstone watched" is fixed.
+   - The caption reads "Tap a stone to read its epitaph." under `(hover: none)`.
+8. **Mobile ghost.** It is 15% of the width below 800 px, about 54 px tall at 375, and still anchored on the stone.
+9. **Fonts.** The Cinzel TTF is preloaded. There is a "Cinzel Fallback" face on Georgia and Georgia Bold, with `size-adjust: 108%`, ascent 90.4% and descent 34.4%. I kept the TTF because no woff2 converter is available offline.
+   - **Not verified:** this Linux box has no Georgia, so I couldn't measure the CLS gain. The 108% is my estimate, from Cinzel's measured widths and a typical Georgia Bold width, and needs a check on a machine that has Georgia.
+10. **Keyboard.** There is a "Skip to Summon" link at the top of the graveyard section, shown on focus. The stones are now one tab stop with arrows, Home and End in reading order, Enter opens a stone, and the ring and tooltip still show on focus. In the browser, arrows moved focus, the tooltip showed, and Shift+Tab returned to the stone. `readingOrder` and `rovingTarget` are pure functions with property tests in `web-fixes.test.ts`.
+
+The spec notes are Task 40 (K8) in `haunted-graveyard/tasks.md`.
+
+I left these out of the commit because they weren't mine: `research/labels/revivals-new-hand.jsonl` (modified), `docs/kiro-runs/experiments/` and the two `r28_web_fixes` files in `docs/kiro-runs/`. They look like your concurrent labelling work.

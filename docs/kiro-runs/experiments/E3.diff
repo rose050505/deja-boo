@@ -1,0 +1,147 @@
+diff --git a/requests/adapters.py b/requests/adapters.py
+index d3b2d5bb..a4f21efb 100644
+--- a/requests/adapters.py
++++ b/requests/adapters.py
+@@ -433,6 +433,46 @@ class HTTPAdapter(BaseAdapter):
+ 
+         return headers
+ 
++    def _send_chunked(self, conn, request, url, timeout):
++        """Send ``request`` using chunked transfer encoding over a low-level
++        connection from ``conn``'s pool. Returns a urllib3 HTTPResponse."""
++        if hasattr(conn, "proxy_pool"):
++            conn = conn.proxy_pool
++
++        low_conn = conn._get_conn(timeout=DEFAULT_POOL_TIMEOUT)
++
++        try:
++            low_conn.putrequest(
++                request.method,
++                url,
++                skip_accept_encoding=True,
++                skip_host="Host" in request.headers,
++            )
++
++            for header, value in request.headers.items():
++                low_conn.putheader(header, value)
++
++            low_conn.endheaders()
++
++            for chunk in request.body:
++                low_conn.send(hex(len(chunk))[2:].encode("utf-8"))
++                low_conn.send(b"\r\n")
++                low_conn.send(chunk)
++                low_conn.send(b"\r\n")
++            low_conn.send(b"0\r\n\r\n")
++
++            return HTTPResponse.from_httplib(
++                low_conn.getresponse(),
++                pool=conn,
++                connection=low_conn,
++                preload_content=False,
++                decode_content=False,
++            )
++        except Exception:
++            # Clean up the connection, then let the caller map the exception.
++            low_conn.close()
++            raise
++
+     def send(
+         self, request, stream=False, timeout=None, verify=True, cert=None, proxies=None
+     ):
+@@ -468,24 +508,24 @@ class HTTPAdapter(BaseAdapter):
+             proxies=proxies,
+         )
+ 
+-        chunked = not (request.body is None or "Content-Length" in request.headers)
+-
+         if isinstance(timeout, tuple):
+             try:
+                 connect, read = timeout
+-                timeout = TimeoutSauce(connect=connect, read=read)
+             except ValueError:
+                 raise ValueError(
+                     f"Invalid timeout {timeout}. Pass a (connect, read) timeout tuple, "
+                     f"or a single float to set both timeouts to the same value."
+                 )
+-        elif isinstance(timeout, TimeoutSauce):
+-            pass
+-        else:
++            timeout = TimeoutSauce(connect=connect, read=read)
++        elif not isinstance(timeout, TimeoutSauce):
+             timeout = TimeoutSauce(connect=timeout, read=timeout)
+ 
++        chunked = not (request.body is None or "Content-Length" in request.headers)
++
+         try:
+-            if not chunked:
++            if chunked:
++                resp = self._send_chunked(conn, request, url, timeout)
++            else:
+                 resp = conn.urlopen(
+                     method=request.method,
+                     url=url,
+@@ -499,58 +539,15 @@ class HTTPAdapter(BaseAdapter):
+                     timeout=timeout,
+                 )
+ 
+-            # Send the request.
+-            else:
+-                if hasattr(conn, "proxy_pool"):
+-                    conn = conn.proxy_pool
+-
+-                low_conn = conn._get_conn(timeout=DEFAULT_POOL_TIMEOUT)
+-
+-                try:
+-                    skip_host = "Host" in request.headers
+-                    low_conn.putrequest(
+-                        request.method,
+-                        url,
+-                        skip_accept_encoding=True,
+-                        skip_host=skip_host,
+-                    )
+-
+-                    for header, value in request.headers.items():
+-                        low_conn.putheader(header, value)
+-
+-                    low_conn.endheaders()
+-
+-                    for i in request.body:
+-                        low_conn.send(hex(len(i))[2:].encode("utf-8"))
+-                        low_conn.send(b"\r\n")
+-                        low_conn.send(i)
+-                        low_conn.send(b"\r\n")
+-                    low_conn.send(b"0\r\n\r\n")
+-
+-                    # Receive the response from the server
+-                    r = low_conn.getresponse()
+-
+-                    resp = HTTPResponse.from_httplib(
+-                        r,
+-                        pool=conn,
+-                        connection=low_conn,
+-                        preload_content=False,
+-                        decode_content=False,
+-                    )
+-                except Exception:
+-                    # If we hit any problems here, clean up the connection.
+-                    # Then, raise so that we can handle the actual exception.
+-                    low_conn.close()
+-                    raise
+-
+         except (ProtocolError, OSError) as err:
+             raise ConnectionError(err, request=request)
+ 
+         except MaxRetryError as e:
+-            if isinstance(e.reason, ConnectTimeoutError):
+-                # TODO: Remove this in 3.0.0: see #2811
+-                if not isinstance(e.reason, NewConnectionError):
+-                    raise ConnectTimeout(e, request=request)
++            # TODO: Remove the NewConnectionError check in 3.0.0: see #2811
++            if isinstance(e.reason, ConnectTimeoutError) and not isinstance(
++                e.reason, NewConnectionError
++            ):
++                raise ConnectTimeout(e, request=request)
+ 
+             if isinstance(e.reason, ResponseError):
+                 raise RetryError(e, request=request)
