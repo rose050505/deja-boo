@@ -121,11 +121,11 @@ describe('palette contrast (WCAG AA)', () => {
     expect(ratio(vars['navy']!, vars['ecto']!)).toBeGreaterThanOrEqual(4.5);
     for (const bg of ['navy', 'surfa', 'surfb']) expect(ratio(vars['bone']!, vars[bg]!)).toBeGreaterThanOrEqual(4.5);
   });
-  // Row labels: navy 0.75 over the horizon or a stone. Worst cases: the brightest horizon pixel and a pure white pixel (a stone highlight).
+  // Row labels: navy 0.96 over the horizon or a stone. Worst cases: the brightest horizon pixel and a pure white pixel (a stone highlight).
   const rowAlpha = Number(css.match(/\.row-labels \{[^}]*?linear-gradient\(90deg, rgba\(11, 16, 32, ([0-9.]+)\)/)?.[1]);
-  it('the row-label column is navy 0.75', () => expect(rowAlpha).toBe(0.75));
+  it('the row-label column is navy 0.96 (nothing reads through), with a 14px fade strip', () => { expect(rowAlpha).toBeGreaterThanOrEqual(0.94); expect(css).toMatch(/\.row-labels \{[^}]*calc\(100% - 14px\), rgba\(11, 16, 32, 0\)\)/); });
   for (const [label, px] of [['brightest horizon pixel', [119, 128, 141]], ['white pixel', [255, 255, 255]]] as [string, Rgb][]) {
-    it(`row label name (bone) on the 0.75 column over the ${label} >= 4.5:1`, () => expect(ratio(vars['bone']!, hex(over(navy, rowAlpha, px)))).toBeGreaterThanOrEqual(4.5));
+    it(`row label name (bone) on the 0.96 column over the ${label} >= 4.5:1`, () => expect(ratio(vars['bone']!, hex(over(navy, rowAlpha, px)))).toBeGreaterThanOrEqual(4.5));
   }
   it('row count pill: mist on navy >= 4.5:1', () => expect(ratio(vars['mist']!, vars['navy']!)).toBeGreaterThanOrEqual(4.5));
   it('year labels (mist) keep AA on the horizon under the 0.6 veil; the dotted tick lines are faint decoration', () => {

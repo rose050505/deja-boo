@@ -180,7 +180,7 @@ main { position: relative; z-index: 1; display: grid; grid-template-columns: min
 .gy-scroll { overflow: auto; max-height: 62vh; }
 .gy-inner { position: relative; display: flex; padding-top: 48px; }
 /* Row labels: a slim, semi-transparent column that fades out at its right edge; the label sits at the top of its row. */
-.row-labels { width: var(--label-w); position: sticky; left: 0; z-index: 2; flex: none; background: linear-gradient(90deg, rgba(11, 16, 32, 0.75) calc(100% - 14px), rgba(11, 16, 32, 0)); }
+.row-labels { width: var(--label-w); position: sticky; left: 0; z-index: 2; flex: none; background: linear-gradient(90deg, rgba(11, 16, 32, 0.96) calc(100% - 14px), rgba(11, 16, 32, 0)); }
 .row-label { position: absolute; left: 0; right: 0; padding: 6px 16px 0 10px; font-size: 0.8125rem; overflow: hidden; white-space: nowrap; display: flex; align-items: flex-start; gap: 0.35rem; color: var(--bone); }
 .rl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-variant: small-caps; letter-spacing: 0.08em; font-weight: 600; }
 .row-label small { flex: none; background: var(--navy); color: var(--mist); border-radius: 999px; padding: 0 0.45rem; font-size: 0.6875rem; line-height: 1.5; }
