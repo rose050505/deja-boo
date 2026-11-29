@@ -32,3 +32,11 @@ x = linear in `buriedAt` over the graveyard's span, padded. Rows = top-level dir
 
 ## Motion and contrast
 CSS animations sit under `@media (prefers-reduced-motion: no-preference)`. The reduce case uses a fixed outline and static opacity. A unit test computes contrast of palette pairs.
+
+## Artwork (Batch I)
+Four committed WebP files in `web/public/art/` (provenance: `docs/art/README.md`). `src/art.ts` is the pure part: `artUrl` (base-aware), `bigGhostSpec` (picture box, opacity = `ghostOpacity`, percentage position), `bigGhostExtent` (what `centerInView` must keep visible) and `hasTexture`.
+- **Hero.** `.sky` holds a `<picture>` (`hero-800.webp` below 800 px), a `.sky-scrim` div and the star SVG. The scrim is navy 0.85 uniform below 1300 px, and 0.85 to 47rem fading to 0 at 62rem above; plus 0.8 navy under the header and a fade to `--navy` at the bottom. `onerror` adds `.no-art`, which hides picture and scrim so the old gradient shows. Preload links carry `media` for the two sizes.
+- **Big ghost.** An SVG `<image>` 75 x 140 px in the ghost layer, 24 px of tail below the stone's top edge. `GHOST_RISE` in `layout.ts` is 120 (picture rises 116) so the first row never clips it. Small ghosts keep the glyph.
+- **Horizon.** Third-from-bottom layer of the `.gy-wrap` background, `center bottom / cover`, under a 0.5 navy veil. The wrap does not scroll, the stones do.
+- **Texture.** One shared `<pattern id="stone-tex">` (128 px tile of `stone-texture.webp`); stones at least 28 px wide get one extra non-interactive path filled with it at opacity 0.3 (382 of express's 1,134 stones).
+

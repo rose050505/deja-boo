@@ -74,11 +74,19 @@ Source: reviewer's side-by-side at 1440x900 with five other entries, and a first
 
 ### REQ-10: The moment it blocks (Batch G)
 - **G1.** When a summon hits, the page shall scroll to the stone, shake it, raise a large ghost (3 to 4 times today's glyph, opacity still = similarity), briefly tint the page edge blood red and stamp "BLOCKED: the Kiro hook would stop this write" (warn: "WARN" in the normal palette, no red), then show the evidence card next to or right under the graveyard so stone and evidence share one screen.
-- **G2.** Atmosphere in CSS/SVG only (no photos, no third-party art): night sky gradient with a moon, a ground strip, stone shading and texture, a slow faint fog that is always present and thickens with active hits. One display font for the title, an OFL font committed to the repo (no external font CDN). Reading surfaces (dialog, code, cards) stay plain and readable.
+- **G2.** Atmosphere in CSS/SVG, plus committed AI-generated artwork made by the team when its provenance (tool, date, prompts, licence note) is recorded in `docs/art/README.md` (Batch I). Still no stock photos, no third-party art, no external hosting. CSS/SVG parts: night sky gradient with a moon, a ground strip, stone shading and texture, a slow faint fog that is always present and thickens with active hits. One display font for the title, an OFL font committed to the repo (no external font CDN). Reading surfaces (dialog, code, cards) stay plain and readable.
 - **G3.** An opt-in sound toggle (default off) shall play one short synthesized sound when a ghost rises (Web Audio, generated in code, no audio files).
 
 ### REQ-11: Your own graveyard (Batch H)
 - **H1.** When the visitor drops (or picks) a `.deja-boo/graveyard.json` written by `deja-boo index`, the page shall read it in the browser only, validate it, draw it as its own graveyard and make it the summon target. Nothing is uploaded. A malformed file gives a plain error and changes nothing. The largest sample (express, 1.3 MB) size must load without freezing.
 
-### All batches (E to H)
+### REQ-12: Artwork (Batch I)
+Artwork frames the real states; it never hides text or data. All four images come from `web/public/art/` through the Pages base path, are decorative (`aria-hidden` or empty `alt`), and the page looks as before when one fails to load.
+- **I1.** The first screen (`.sky`) shall use `hero.webp` (`hero-800.webp` below 800 px) as backdrop, anchored right so the moon, tree and cracked stone stay in view, under a navy scrim (left-to-right at 1300 px and wider, uniform below) and a top and bottom fade. Every hero text colour keeps WCAG AA against the scrim over the picture's worst case (contrast test). The CSS moon is dropped while the picture shows. The picture is preloaded with `fetchpriority="high"` and has explicit size (no layout shift). No sideways overflow at 375 px.
+- **I2.** The first (strongest) hit shall raise `ghost.webp` about 140 px tall, its tail sunk into the stone, with opacity = `ghostOpacity(similarity)`, the same rise animation (static under reduced motion), the big percentage beside it, the ghost layer drawn last without pointer events, and `centerInView` using the picture's real extent. The other hits keep the small glyph.
+- **I3.** `.gy-wrap` shall show `horizon.webp` bottom-anchored behind the stones, under the star dots and fog, not scrolling with the stones, under a navy veil so tick and row labels keep AA.
+- **I4.** Tombstones shall get the `stone-texture.webp` granite as a low-opacity overlay on top of their gradient, keeping the Revert red edge and crack and the haunted, hover and focus strokes. The overlay is added only to stones at least 28 px wide to bound the node count on large graveyards.
+- **I5.** All four images are served from the base path, no external URLs, no new dependencies.
+
+### All batches (E to I)
 - `prefers-reduced-motion` disables shake, float, fog drift and the tint animation (static states instead); every visual state keeps a text equivalent; contrast stays AA and the contrast test covers any new colour.

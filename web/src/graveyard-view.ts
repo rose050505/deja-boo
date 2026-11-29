@@ -2,16 +2,13 @@ import { clear, h, s } from './dom.ts';
 import { commitUrl, type RepoEntry, type WebTombstone } from './data.ts';
 import { epitaph, isCracked, layoutStones, type Layout } from './layout.ts';
 import { ghostOpacity } from './summon.ts';
-import { BIG_GHOST_SCALE, ghostScale } from './moment.ts';
+import { ghostScale } from './moment.ts';
+import { artUrl, bigGhostExtent, bigGhostSpec, hasTexture } from './art.ts';
 import { REVERT_STONE_LABEL, centerInView, initialStoneId, labelPlacement, tipPosition, tooltipFor } from './first-screen.ts';
 import { OBITUARY_NOTE, excerptText, obituaryHeading, obituaryRefs, titleText } from './obituary-text.ts';
 
 /** Empty sky above the first row (px, matches `.gy-inner` padding-top) so the large ghost is never cut off. */
 const SKY = 48;
-/** How far the big ghost rises above its stone's top edge (px): 3.5 x 21 + 8 of the glyph, rounded up. */
-const GHOST_RISE = 66;
-/** Width reserved for the big percentage text (22px bold, up to "100%"). */
-const PCT_W = 60;
 
 export const DEFAULT_CAPTION = 'Hover or focus a stone to read its epitaph.';
 
@@ -91,20 +88,25 @@ const GHOST_PATH = 'M-9 0 V-12 A9 9 0 0 1 9 -12 V0 L6 -3 L3 0 L0 -3 L-3 0 L-6 -3
 
 /**
  * A ghost standing on a stone's top edge. Opacity = similarity; the percentage is written next to it.
- * The large one (the first hit) is the same glyph scaled up, so it rises out of the stone it haunts.
+ * The large one (the first hit) is the ghost picture, its tail sunk into the stone; the small ones are the glyph.
  */
 function ghostGlyph(similarity: number, box: { x: number; y: number; w: number }, scale: number): SVGGElement {
   const big = scale > 1;
-  const pct = `${Math.round(similarity * 100)}%`;
-  return s('g', { class: big ? 'ghost big' : 'ghost', transform: `translate(${box.x + box.w / 2} ${box.y})` },
-    s('g', { class: 'ghost-body', opacity: ghostOpacity(similarity), transform: big ? `translate(0 8) scale(${scale}) translate(0 26)` : 'translate(0 18)' },
+  const at = `translate(${box.x + box.w / 2} ${box.y})`;
+  if (big) {
+    const g = bigGhostSpec(similarity);
+    return s('g', { class: 'ghost big', transform: at },
+      s('image', { class: 'ghost-img', href: g.href, x: g.x, y: g.y, width: g.width, height: g.height, opacity: g.opacity, 'aria-hidden': 'true' }),
+      s('text', { x: g.pctX, y: g.pctY, class: 'ghost-pct big' }, g.pct),
+    );
+  }
+  return s('g', { class: 'ghost', transform: at },
+    s('g', { class: 'ghost-body', opacity: ghostOpacity(similarity), transform: 'translate(0 18)' },
       s('path', { d: GHOST_PATH, transform: 'translate(0 -26)' }),
       s('circle', { cx: -3, cy: -40, r: 1.6, class: 'eye' }),
       s('circle', { cx: 3, cy: -40, r: 1.6, class: 'eye' }),
     ),
-    big
-      ? s('text', { x: 9 * BIG_GHOST_SCALE + 8, y: -26, class: 'ghost-pct big' }, pct)
-      : s('text', { x: 12, y: -14, class: 'ghost-pct' }, pct),
+    s('text', { x: 12, y: -14, class: 'ghost-pct' }, `${Math.round(similarity * 100)}%`),
   );
 }
 
@@ -140,6 +142,8 @@ export function mountGraveyard(
   svg.append(s('defs', {},
     s('linearGradient', { id: 'stone-grad', x1: 0, y1: 0, x2: 0.7, y2: 1 },
       s('stop', { offset: '0', class: 'st-hi' }), s('stop', { offset: '0.55', class: 'st-mid' }), s('stop', { offset: '1', class: 'st-lo' })),
+    s('pattern', { id: 'stone-tex', width: 128, height: 128, patternUnits: 'userSpaceOnUse' },
+      s('image', { href: artUrl('stone-texture.webp'), width: 128, height: 128 })),
     s('pattern', { id: 'grass-pat', width: 14, height: 9, patternUnits: 'userSpaceOnUse' },
       s('rect', { width: 14, height: 9, class: 'soil' }),
       s('path', { class: 'blade', d: 'M1 9 L2 3 L3.5 9 Z M6 9 L7.5 2 L9 9 Z M10.5 9 L11.5 4 L13 9 Z' })),
@@ -170,9 +174,10 @@ export function mountGraveyard(
       transform: `translate(${b.x} ${b.y})`,
     });
     const r = b.w / 2;
-    g.append(
-      s('path', { class: 'body', fill: 'url(#stone-grad)', d: `M0 ${b.h} V${r} A${r} ${r} 0 0 1 ${b.w} ${r} V${b.h} Z` }),
-    );
+    const outline = `M0 ${b.h} V${r} A${r} ${r} 0 0 1 ${b.w} ${r} V${b.h} Z`;
+    g.append(s('path', { class: 'body', fill: 'url(#stone-grad)', d: outline }));
+    // Granite overlay on the larger stones only (one extra path each); a missing image leaves the plain gradient.
+    if (hasTexture(b.w)) g.append(s('path', { class: 'tex', fill: 'url(#stone-tex)', 'pointer-events': 'none', d: outline }));
     if (cracked) g.append(s('path', { class: 'crack', d: `M${b.w * 0.55} ${b.h * 0.1} l${-b.w * 0.18} ${b.h * 0.28} l${b.w * 0.2} ${b.h * 0.1} l${-b.w * 0.15} ${b.h * 0.3}` }));
     nodes.set(t.id, g);
     svg.append(g);
@@ -210,9 +215,10 @@ export function mountGraveyard(
     if (!focus) return;
     const { box, ghost } = focus;
     const cx = box.x + box.w / 2;
-    // Ghost: from its left edge to the end of the percentage, from its top to the stone's foot (about 3.5 x the glyph, see ghostGlyph).
+    // Ghost: from its left edge to the end of the percentage, from the top of the picture to the stone's foot (see bigGhostExtent).
+    const e = bigGhostExtent(box);
     const ext = ghost
-      ? { left: cx - 9 * BIG_GHOST_SCALE, right: cx + 9 * BIG_GHOST_SCALE + 8 + PCT_W, top: SKY + box.y - GHOST_RISE, bottom: SKY + box.y + box.h }
+      ? { ...e, top: SKY + e.top, bottom: SKY + e.bottom }
       : { left: cx - box.w / 2, right: cx + box.w / 2, top: SKY + box.y, bottom: SKY + box.y + box.h };
     const to = centerInView(ext, scroll.clientWidth, scroll.clientHeight, labelW());
     scroll.scrollTo({ ...to, behavior });

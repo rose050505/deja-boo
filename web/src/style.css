@@ -37,8 +37,26 @@ h1, h2, .brand { font-family: "Cinzel", Georgia, "Times New Roman", serif; lette
 
 .sky { position: absolute; top: 0; left: 0; right: 0; height: 640px; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(var(--skytop), var(--sky) 55%, var(--navy)); }
 .sky svg { display: block; }
+.sky > svg { position: absolute; inset: 0; }
 .sky .stars circle { fill: var(--bone); opacity: 0.7; }
 .sky .stars.b circle { opacity: 0.5; }
+/* Batch I: the hero picture (AI-generated, docs/art/README.md) sits under a scrim so the text keeps AA. If it fails to load, .no-art is set and the gradient above shows as before. */
+.sky-art, .sky-art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sky-art img { object-fit: cover; object-position: right top; }
+.sky-scrim { position: absolute; inset: 0; background:
+  linear-gradient(rgba(11, 16, 32, 0.8) 0, rgba(11, 16, 32, 0.8) 3.5rem, rgba(11, 16, 32, 0) 8rem),
+  linear-gradient(rgba(11, 16, 32, 0) 62%, var(--navy) 100%),
+  linear-gradient(rgba(11, 16, 32, 0.85), rgba(11, 16, 32, 0.85)); }
+@media (min-width: 1300px) {
+  .sky-scrim { background:
+    linear-gradient(rgba(11, 16, 32, 0.8) 0, rgba(11, 16, 32, 0.8) 3.5rem, rgba(11, 16, 32, 0) 8rem),
+    linear-gradient(rgba(11, 16, 32, 0) 62%, var(--navy) 100%),
+    linear-gradient(90deg, rgba(11, 16, 32, 0.85) 0, rgba(11, 16, 32, 0.85) 47rem, rgba(11, 16, 32, 0) 62rem); }
+}
+@media (max-width: 799px) { .sky-art img { object-position: 70% top; } }
+.sky.no-art .sky-art, .sky.no-art .sky-scrim { display: none; }
+.sky:not(.no-art) .moon { display: none; }
+.sky:not(.no-art) .stars.b circle:nth-child(n+4) { display: none; }
 @media (max-width: 799px) { .sky .moon { display: none; } }
 .top, .intro { position: relative; z-index: 1; }
 .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.2rem; padding: 1rem 1.5rem 0; }
@@ -83,6 +101,8 @@ section { background: var(--panel); border: 1px solid var(--moss); border-radius
   radial-gradient(circle at 12% 18%, rgba(232,226,208,0.7) 0 1px, transparent 1.5px),
   radial-gradient(circle at 46% 9%, rgba(232,226,208,0.6) 0 1px, transparent 1.5px),
   radial-gradient(circle at 81% 22%, rgba(232,226,208,0.7) 0 1px, transparent 1.5px),
+  linear-gradient(rgba(11, 16, 32, 0.5), rgba(11, 16, 32, 0.5)),
+  url("/art/horizon.webp") center bottom / cover no-repeat,
   linear-gradient(var(--skytop), var(--sky)); }
 .gy-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
 .gy-main { min-width: 0; }
@@ -114,10 +134,11 @@ section { background: var(--panel); border: 1px solid var(--moss); border-radius
 .stone:hover .body, .stone:focus-visible .body { fill: #4d7352; stroke: var(--ecto); stroke-width: 2.5; }
 .stone:focus-visible { outline: none; }
 .stone.cracked .body { stroke: var(--blood); stroke-width: 2.5; }
+.stone .tex { opacity: 0.3; }
 .stone .crack { fill: none; stroke: var(--bone); stroke-width: 2; stroke-linecap: round; }
 .stone.haunted .body { stroke: var(--ecto); stroke-width: 3; }
 .ghost path, .ghost-body path { fill: var(--ecto); }
-.ghost.big .ghost-body { filter: drop-shadow(0 0 6px rgba(124, 255, 178, 0.5)); }
+.ghost.big .ghost-img { filter: drop-shadow(0 0 8px rgba(124, 255, 178, 0.45)); }
 .ghost .eye { fill: var(--navy); }
 .ghost-pct.big { font-size: 22px; stroke-width: 4px; }
 .ghost-pct { fill: var(--ecto); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--navy); stroke-width: 3px; }

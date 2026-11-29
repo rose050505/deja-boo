@@ -42,3 +42,17 @@ Each batch ends with `npm test`, `npx tsc --noEmit` and `npm run web:check` gree
   Note: `your-graveyard.ts` validates, then converts with `stripGraveyard` (equals the committed haunted-http.json in a test); drop zone, picker, folder drop, optional obituaries.json, optional validated owner/name in `main.ts`; a 5 MB file converts and lays out in under 1 s in a test, "Reading…" shows first; not checked in a browser (this machine's Chrome policy blocks localhost).
 ### [x] Task 21: reduced motion, text equivalents and contrast test for all new states and colours (applies to F, G, H)
   Note: audited F, G, H and the review fixes. Added: drop zone is `role="group"`; row labels carry the full name in `title`/`aria-label`; new tests in `web/src/review-fixes.test.ts` (decorative layers `aria-hidden`, verdict and caption live, stones are keyboard buttons, scrolling honours reduced motion, lead reason uses only checked palette colours). No new animation was added, so the existing contrast test and the "all animation under no-preference" test still cover everything. Checked in headless Chrome at 1440x900 and 375x812.
+## Batch I: artwork
+### [ ] Task 22: I1 hero picture behind the first screen with a scrim, `hero-800.webp` below 800 px, preload, no CSS moon
+  Note: implemented in `index.html` and `style.css`; contrast pairs in `contrast.test.ts`; the headless Chrome check at 1440x900, 1280x720 and 375x812 was blocked (Chrome policy ERR_BLOCKED_BY_ADMINISTRATOR for localhost), so the look and the 375 px overflow are not verified.
+### [ ] Task 23: I2 `ghost.webp` as the big ghost (140 px, tail in the stone), glyph kept for the small ones, centring extents from the image size
+  Note: `art.ts` + `graveyard-view.ts`, `GHOST_RISE` 120, tests in `art.test.ts`; the 1280x720 and 375 px centring is covered by an arithmetic test, not by a browser run (blocked).
+### [ ] Task 24: I3 `horizon.webp` as the `.gy-wrap` background under a 0.5 navy veil
+  Note: veil value comes from the contrast test (mist on rgb(67, 73, 81) and on the brightest pixel rgb(109, 117, 125)); not seen in a browser.
+### [ ] Task 25: I4 granite texture on the larger stones
+  Note: overlay path on stones 28 px wide or more (382 of 1,134 in express); the long-task measurement for express was not run (browser blocked), so the threshold is a guess to be measured.
+### [x] Task 26: I5 base-path URLs, fallback when an image fails, no external URLs or dependencies
+  Note: `DEJA_BOO_BASE=/deja-boo/ npm run web:build` writes `/deja-boo/art/...` in html, css and js; `.no-art` hides hero and scrim on error; tests in `art.test.ts`.
+### [x] Task 27: I6 spec: G2 amended, batch I added to requirements, design, tasks
+  Note: provenance in `docs/art/README.md` is now the condition for AI-generated art.
+

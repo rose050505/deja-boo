@@ -13,11 +13,18 @@
     <meta name="twitter:title" content="Déjà Boo: the haunted graveyard" />
     <meta name="twitter:description" content="Your codebase remembers what it buried. Déjà Boo stops AI agents from resurrecting deleted code and shows when and why it died." />
     <meta name="twitter:image" content="https://rose050505.github.io/deja-boo/og.jpg" />
+    <link rel="preload" as="image" href="/art/hero.webp" type="image/webp" fetchpriority="high" media="(min-width: 800px)" />
+    <link rel="preload" as="image" href="/art/hero-800.webp" type="image/webp" fetchpriority="high" media="(max-width: 799px)" />
     <title>Déjà Boo: the haunted graveyard</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%91%BB%3C/text%3E%3C/svg%3E" />
   </head>
   <body>
     <div class="sky" aria-hidden="true">
+      <picture class="sky-art">
+        <source media="(max-width: 799px)" srcset="/art/hero-800.webp" type="image/webp" />
+        <img src="/art/hero.webp" alt="" width="1344" height="756" fetchpriority="high" decoding="async" onerror="this.closest('.sky').classList.add('no-art')" />
+      </picture>
+      <div class="sky-scrim"></div>
       <svg width="100%" height="100%" preserveAspectRatio="xMidYMin slice">
         <defs>
           <radialGradient id="moon-glow"><stop offset="0" stop-color="#e8e2d0" stop-opacity="0.35" /><stop offset="1" stop-color="#e8e2d0" stop-opacity="0" /></radialGradient>

@@ -38,8 +38,8 @@ export interface Layout {
 export const PAD = 24;
 export const GAP = 4;
 const ROW_PAD = 10;
-/** Space a ghost glyph needs above a stone's top edge (ghost top is at about -47). */
-export const GHOST_RISE = 52;
+/** Space the big ghost picture needs above a stone's top edge (it is 140 px tall with 24 px sunk into the stone, see art.ts). */
+export const GHOST_RISE = 120;
 
 /** Top-level directory of a path, or `(root)` for a file at the top. */
 export function topDir(path: string): string {
