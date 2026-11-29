@@ -114,3 +114,44 @@ The sed didn't match; I'll fix the regex directly.
 [tool] Run Command
 [tool] status: InProgress
 [tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The design pass is committed as `53d7267`, not pushed. `npm test` (764 tests), `npx tsc --noEmit`, `npm run build` and `npm run web:build` all pass.
+
+I only looked at the page in headless Chrome at 1440×900 and a full-page screenshot. I did not view 1280×720 or 375×812, and I did not trigger a summon, so the ghost rising, the evidence card and the haunted and cracked glow are untested in a browser. At 1280 and 375 the ghost centring is covered by the arithmetic test only. Please check those, and the hover and focus states, in your browser pass.
+
+**Graveyard**
+- **Sprites:** every stone is one `<image>` inside `<g class="stone">`, bottom-aligned in the `layout.ts` box. `stoneSprite(id, cracked)` in `art.ts` picks round, gothic, cross or scroll from a hash of the id, and cracked stones always get `stone-cracked`.
+- **Fallback and clicks:** the old gradient path stays underneath as the click target and the fallback look. It turns transparent once the sprite has loaded, and a sprite that errors is removed so the gradient stays. This uses one capturing `load`/`error` listener on the svg, so there are no per-stone listeners.
+- **States:**
+  - Hover lifts 2 px with an ecto shadow.
+  - Focus draws a dashed ecto outline plus a drop-shadow.
+  - Haunted stones glow, and haunted cracked stones pulse red.
+  - Stones use five image URLs, with filters only on hover, focus and haunted and no animation loops.
+  - The granite pattern, overlay and separate crack path are removed.
+- **Ghosts:** every hit uses `ghost.webp`. The first is 112×120 with 20 px sunk into the stone, and the others are 34×36. Opacity is `ghostOpacity(similarity)`. The old glyph is a hidden fallback that shows only if the image errors, so `GHOST_PATH` stays. `GHOST_RISE` is now 100. I left `SKY` at 48 px.
+- **Row labels:** a navy 0.75 column that fades at its right edge, with no bright line. The name is in small caps at the top of its row, with the count in a pill. It is still sticky and still 68 px below 600 px.
+- **Year ticks:** faint dotted hairlines with small-caps labels. I raised the horizon veil from 0.5 to 0.6 so mist labels stay AA on the new horizon.
+
+**Design system**
+- **Tokens and layout:** the tokens are in `:root` (spacing scale, `--col` 1200 px, hairlines, surfaces). The header and hero text align to the column.
+- **Panels and headings:** panels use the gradient, hairline edge, inner highlight, 14 px radius and soft shadow. Section headings have a CSS-only star rule.
+- **Sections:** the stats are one three-column panel, "How we counted" is a chevron toggle, and the judges strip is three numbered columns.
+- **Controls:** primary pill and ghost secondary buttons, segmented repo chips, and a compact one-row drop zone.
+- **Cards and dialog:** evidence cards have a 3 px accent bar and a filled BLOCK/WARN pill, with commit and id on one mono line and a larger "Why" quote. The summon textarea is an editor, the dialog has a header row and a facts grid, and the footer is centred under a hairline.
+- **Edge tint:** it still flashes for 1 s, then rests at 0.14 (was 0.28).
+
+**Judgement calls**
+- The BLOCK pill uses white text on blood, because bone on blood is only 4.4:1.
+- The selected chip's gradient ends at a new `--mosshi` (#426749) so bone text stays above 4.5:1.
+- The hero scrim needed no change. The contrast test now uses your new brightness numbers and still passes.
+- The hero text block is narrower on very wide screens, because it now starts at the 1200 px column edge while the 42 % max-width stays.
+
+**Tests and spec**
+- **Tests:** new tests cover stable sprite choice, cracked stones always getting the cracked sprite, image ghosts with opacity equal to similarity, and the new centring extents. `contrast.test.ts` now covers every new surface and colour.
+- **Spec:** REQ-12 I2 and I4 are rewritten, and REQ-13 (batch J) is added. `design.md` has the new section, and `tasks.md` has tasks 28–32 ticked. I also ticked tasks 23–25, which were still open.
+
+The commit includes your new art files, the `docs/art` changes, and the `r22_design_pass` log and prompt.
