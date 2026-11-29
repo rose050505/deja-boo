@@ -63,6 +63,8 @@ This folder keeps the console output of those runs, together with the reviewer p
 | `r19_center.log` | `r19_center_prompt.md` | The haunted stone, its big ghost and percentage centred in the visible graveyard, again after the evidence card narrows it (found while recording the README GIF at 1280x720) |
 | `r20_artwork.log` | `r20_artwork_prompt.md` | The four AI-generated images on the page: hero picture, big ghost picture, horizon behind the graveyard, granite texture on larger stones; spec batch I, G2 amended to allow team-made AI art with recorded provenance |
 | `r21_hero_stage.log` | `r21_hero_stage_prompt.md` | The hero picture was dimmed and covered in r20; now a visible stage with the scrim only behind the text, numbers and judges strip below it, a picture band on top below 800 px |
+| `r22_design_pass.log` | `r22_design_pass_prompt.md` | The owner found the ghost scary: a new art set in one style (cute ghost, five sprite tombstones, hero, horizon), sprite tombstones with a stable choice per stone, the cute ghost for every hit, and a design pass (panel surfaces, centred column, segmented chips, compact drop zone, accent-bar cards, calmer edge tint) |
+| `r23_label_column.log` | `r23_label_column_prompt.md` | Stones showed through the sticky row-label column; made it opaque with a narrow fade |
 
 ## Rehearsals: Kiro as the test subject
 

@@ -15,7 +15,7 @@ AI coding agents don't read git history. Ask one to "add caching" and it may hap
 **🎥 Demo video (2:54): https://youtu.be/E0bHgE6uA8I** (Kiro CLI with and without the guard on real psf/requests history)
 
 ## Status
-All four specs are implemented, with 733 unit and property tests.
+All four specs are implemented, with 764 unit and property tests.
 - ✅ **Graveyard miner** (`deja-boo index`): spec [`graveyard-miner`](.kiro/specs/graveyard-miner/). Indexes express (5,701 commits) in 12 s.
 - ✅ **Revenant watch**: `deja-boo check`, the Kiro guard hooks (`PreToolUse` write + `Stop` diff) and the MCP server. Spec [`revenant-watch`](.kiro/specs/revenant-watch/).
 - ✅ **Haunted graveyard** web app, deployed to GitHub Pages. Spec [`haunted-graveyard`](.kiro/specs/haunted-graveyard/).
@@ -93,7 +93,7 @@ A static page that draws the graveyard and runs the detector in the browser. Dro
 
 `.github/workflows/pages.yml` deploys `web/` to GitHub Pages under `/deja-boo/`: https://rose050505.github.io/deja-boo/
 
-**Artwork.** The hero picture, the big ghost, the horizon behind the graveyard and the granite texture are AI-generated images. The team made them with Google Gemini on 2026-11-29. They are 124 KB in total, as WebP files in `web/public/art/`. The originals, prompts and licence note are in [`docs/art/`](docs/art/README.md). No stock photos or third-party art are used. If a picture fails to load, the page falls back to its CSS/SVG look. The title font is Cinzel (SIL OFL), committed in `web/public/fonts/`.
+**Artwork.** The hero picture, the cute ghost, the five tombstone designs and the horizon behind the graveyard are AI-generated images. The team made them with Google Gemini on 2026-11-29, in one conversation, so they share one clean game-art style. They are 144 KB in total, as WebP files in `web/public/art/`. The originals, prompts and licence note are in [`docs/art/`](docs/art/README.md). No stock photos or third-party art are used. If a picture fails to load, the page falls back to its CSS/SVG look. The title font is Cinzel (SIL OFL), committed in `web/public/fonts/`.
 
 ## License
 [MIT](LICENSE). The AI-generated artwork is published under the same licence, as far as the generator's terms allow ([`docs/art/`](docs/art/README.md)). Cinzel is under the SIL Open Font License.

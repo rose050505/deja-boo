@@ -1,0 +1,24 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both fixes are done and committed as ec540b6, not pushed. `npm test` (764 tests), `npx tsc --noEmit`, `npm run build` and `npm run web:build` all pass. I haven't looked at it in a browser.
+
+1. **Row-label column:** the background is now navy at 0.96 and fades to transparent over the last 14 px on its right edge. The labels are unchanged. I updated `contrast.test.ts` to expect at least 0.94 and the 14 px strip. The label contrast checks still pass at the new alpha.
+2. **Hover:** no change needed. The lift (`translate: 0 -2px`) and the ecto `drop-shadow` are set on the child `.stone .sprite` image, not on the `.stone` group. That is why the group reported `none`. A CSS rule test in `art.test.ts` already covers it.
+
+`docs/kiro-runs/r23_label_column.log` was already untracked, so I left it out of the commit.
