@@ -45,14 +45,24 @@ Each batch ends with `npm test`, `npx tsc --noEmit` and `npm run web:check` gree
 ## Batch I: artwork
 ### [x] Task 22: I1 hero picture as a visible stage (wide) or a band on top (below 800 px), preload, no CSS moon
   Note: r21 rework of r20. `.stage` wraps `.sky`, the header and the hero text; scrim only behind the text (0.9 to 0 by 55 %, text block max 42 % wide), header links on their own 0.85 navy pill, numbers and judges moved back below on navy; below 800 px the band is 16:9 with no text over it. `contrast.test.ts` computes the alpha at the right end of the text block from the CSS. Chrome is blocked here, so the 1440x900 fit, the 1280x720 crop and the 375 px overflow are not seen in a browser; image position (`100% 30%`) was chosen from the picture's coordinates.
-### [ ] Task 23: I2 `ghost.webp` as the big ghost (140 px, tail in the stone), glyph kept for the small ones, centring extents from the image size
+### [x] Task 23: I2 cute `ghost.webp` for every hit (112x120 big, 34x36 small), centring extents from the image size
   Note: `art.ts` + `graveyard-view.ts`, `GHOST_RISE` 120, tests in `art.test.ts`; the 1280x720 and 375 px centring is covered by an arithmetic test, not by a browser run (blocked).
-### [ ] Task 24: I3 `horizon.webp` as the `.gy-wrap` background under a 0.5 navy veil
+### [x] Task 24: I3 `horizon.webp` as the `.gy-wrap` background under a 0.5 navy veil
   Note: veil value comes from the contrast test (mist on rgb(67, 73, 81) and on the brightest pixel rgb(109, 117, 125)); not seen in a browser.
-### [ ] Task 25: I4 granite texture on the larger stones
+### [x] Task 25: I4 tombstone sprites (five designs, stable choice, gradient fallback)
   Note: overlay path on stones 28 px wide or more (382 of 1,134 in express); the long-task measurement for express was not run (browser blocked), so the threshold is a guess to be measured.
 ### [x] Task 26: I5 base-path URLs, fallback when an image fails, no external URLs or dependencies
   Note: `DEJA_BOO_BASE=/deja-boo/ npm run web:build` writes `/deja-boo/art/...` in html, css and js; `.no-art` hides hero and scrim on error; tests in `art.test.ts`.
 ### [x] Task 27: I6 spec: G2 amended, batch I added to requirements, design, tasks
   Note: provenance in `docs/art/README.md` is now the condition for AI-generated art.
-
+## Batch J: design pass
+### [x] Task 28: J1 sprites for every tombstone
+  Note: `stoneSprite` (stable hash, cracked always `stone-cracked`), image over the gradient hit path, hover/focus/haunted/crack-pulse as drop-shadows, texture code removed; tested in `art.test.ts`.
+### [x] Task 29: J2 cute ghost for every hit
+  Note: 112x120 and 34x36 images, opacity = similarity, glyph fallback on error, `GHOST_RISE` 100, extents tested; checked at 1440x900 in headless Chrome, 1280x720 and 375 by the arithmetic test.
+### [x] Task 30: J3 row labels and time ticks
+  Note: slim navy 0.75 column with fade, small-caps name and count pill, dotted hairline ticks; horizon veil raised to 0.6 so mist labels stay AA on the new horizon.
+### [x] Task 31: J4 design system
+  Note: tokens, panels, headings with star rule, stats panel, judges columns, buttons, segmented chips, compact drop zone, evidence cards, editor textarea, dialog, footer, edge tint 0.14, hero scrim kept (retested against the new picture); contrast test extended to every new surface and colour.
+### [x] Task 32: J5 spec
+  Note: REQ-12 I2/I4 rewritten, REQ-13 and the design section added.

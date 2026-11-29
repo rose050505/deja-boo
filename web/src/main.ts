@@ -35,7 +35,7 @@ function renderStats(el: HTMLElement, more: HTMLElement, st: SiteStats): void {
   const n = headlineNumbers(st);
   clear(el);
   el.append(
-    h('dl', { class: 'stat-list' },
+    h('dl', { class: 'stat-list hero-stats' },
       statCard(fmt(n.commits), 'commits walked, in ', String(st.repos), ' public repos'),
       n.comebacks === null
         ? statCard(fmt(st.revivals), 'comebacks found in history')
@@ -88,7 +88,7 @@ function ghostCard(repo: RepoEntry, hit: SummonResult['hits'][number], i: number
       : 'The Kiro hook would warn about this write.'),
     h('p', {}, `Lines ${hit.matchedLines[0]}-${hit.matchedLines[1]} of your code match ${t.path}, buried ${t.buriedAt.slice(0, 10)}.`),
     h('p', { class: 'epitaph' }, epitaph(t)),
-    h('p', {}, 'Commit ', url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, h('code', {}, t.commit)) : h('code', {}, t.commit),
+    h('p', { class: 'commitline' }, 'commit ', url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, h('code', {}, t.commit)) : h('code', {}, t.commit),
       ' · id ', h('code', {}, t.id)),
     h('pre', { class: 'cause' }, t.causeOfDeath.trim() === '' ? 'cause of death unknown' : t.causeOfDeath),
     lead ? leadWhyNode(t) : cardLine(t.obituary) === '' ? null : h('p', { class: 'obituary-line' }, cardLine(t.obituary)),

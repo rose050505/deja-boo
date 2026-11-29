@@ -4,25 +4,40 @@ import type { Extent } from './first-screen.ts';
 /** URL of a committed artwork file under `web/public/art/`, honouring the Pages base path (like the Cinzel font). */
 export const artUrl = (file: string): string => `${import.meta.env.BASE_URL}art/${file}`;
 
-/** `ghost.webp` is 257x480; the big ghost is drawn 140 px tall, same aspect. */
-export const BIG_GHOST_H = 140;
-export const BIG_GHOST_W = Math.round((BIG_GHOST_H * 257) / 480);
-/** How far the faded tail reaches below the stone's top edge, so the ghost rises out of the stone. */
-export const BIG_GHOST_SINK = 24;
+/** `ghost.webp` is 373x400 (cute mascot); the big ghost is drawn 120 px tall, same aspect. */
+export const BIG_GHOST_H = 120;
+export const BIG_GHOST_W = Math.round((BIG_GHOST_H * 373) / 400);
+/** How far the ghost's bottom reaches below the stone's top edge, so it rises out of the stone. */
+export const BIG_GHOST_SINK = 20;
 /** Height of the big ghost above the stone's top edge. */
 export const BIG_GHOST_RISE = BIG_GHOST_H - BIG_GHOST_SINK;
 /** Gap between the ghost and the big percentage, and the width reserved for "100%" at 22px bold. */
 export const PCT_GAP = 8;
 export const PCT_W = 60;
-/** The percentage baseline sits at the same fraction of the ghost's height as it did beside the old 3.5x glyph. */
+/** The big percentage baseline, relative to the stone's top edge. */
 export const PCT_BASELINE = -40;
+/** The small ghost (every hit after the first): same picture, about 34x36 px, standing on the stone top. */
+export const SMALL_GHOST_W = 34;
+export const SMALL_GHOST_H = 36;
+export const SMALL_GHOST_SINK = 6;
 
-/** Stones narrower than this stay flat: the texture overlay is only added where it can be seen (keeps the node count down). */
-export const TEXTURE_MIN_W = 28;
-/** True when a stone of width `w` gets the granite overlay. Invariant: monotone in `w`. */
-export const hasTexture = (w: number): boolean => w >= TEXTURE_MIN_W;
+/** The four plain tombstone designs, in the order the hash picks from. */
+export const PLAIN_STONES = ['stone-round.webp', 'stone-gothic.webp', 'stone-cross.webp', 'stone-scroll.webp'] as const;
+export const CRACKED_STONE = 'stone-cracked.webp';
 
-export interface BigGhostSpec {
+/** FNV-1a 32-bit hash of a string. */
+function fnv1a(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
+
+/** Sprite file of a stone. Invariant: a pure function of (id, cracked): cracked stones always get `stone-cracked.webp`, every other stone one of the four plain designs, the same every time. */
+export function stoneSprite(id: string, cracked: boolean): string {
+  return cracked ? CRACKED_STONE : PLAIN_STONES[fnv1a(id) % PLAIN_STONES.length]!;
+}
+
+export interface GhostSpec {
   href: string;
   /** Image box relative to the stone's top-centre (the group origin). */
   x: number; y: number; width: number; height: number;
@@ -31,7 +46,7 @@ export interface BigGhostSpec {
 }
 
 /** The big ghost's picture and percentage, relative to the stone's top-centre. Invariant: opacity = ghostOpacity(similarity); the image bottom lies BIG_GHOST_SINK below the stone's top edge. */
-export function bigGhostSpec(similarity: number): BigGhostSpec {
+export function bigGhostSpec(similarity: number): GhostSpec {
   return {
     href: artUrl('ghost.webp'),
     x: -BIG_GHOST_W / 2, y: BIG_GHOST_SINK - BIG_GHOST_H, width: BIG_GHOST_W, height: BIG_GHOST_H,
@@ -48,5 +63,15 @@ export function bigGhostExtent(box: { x: number; y: number; w: number; h: number
     right: Math.max(cx + BIG_GHOST_W / 2 + PCT_GAP + PCT_W, box.x + box.w),
     top: box.y - BIG_GHOST_RISE,
     bottom: box.y + box.h,
+  };
+}
+
+/** The small ghost's picture and percentage, relative to the stone's top-centre. Invariant: opacity = ghostOpacity(similarity); the image bottom lies SMALL_GHOST_SINK below the stone's top edge; the percentage is right of the image. */
+export function smallGhostSpec(similarity: number): GhostSpec {
+  return {
+    href: artUrl('ghost.webp'),
+    x: -SMALL_GHOST_W / 2, y: SMALL_GHOST_SINK - SMALL_GHOST_H, width: SMALL_GHOST_W, height: SMALL_GHOST_H,
+    opacity: ghostOpacity(similarity),
+    pct: `${Math.round(similarity * 100)}%`, pctX: SMALL_GHOST_W / 2 + 4, pctY: -14,
   };
 }

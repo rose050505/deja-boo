@@ -52,8 +52,8 @@ describe('palette contrast (WCAG AA)', () => {
   const navy = rgb(vars['navy']!);
   const textOnPicture = ['bone', 'mist', 'ecto'];
   // Wide screens: a left-to-right scrim, navy `peak` up to `plateau` % of the width, then fading to 0 at `zero` %. Only the headline, subline and buttons sit on it,
-  // inside `.hero { max-width: N% }`. The picture's left part: smoothed brightest about rgb(96, 115, 113); the single brightest pixel there is rgb(165, 178, 194).
-  const heroLeft: [string, Rgb][] = [['smoothed brightest', [96, 115, 113]], ['brightest pixel', [165, 178, 194]]];
+  // inside `.hero { max-width: N% }`. The picture's left part: smoothed brightest about rgb(97, 124, 128); the single brightest pixel there is rgb(147, 170, 182).
+  const heroLeft: [string, Rgb][] = [['smoothed brightest', [97, 124, 128]], ['brightest pixel', [147, 170, 182]]];
   const scrim = css.match(/\.sky-scrim \{[^}]*?linear-gradient\(90deg, rgba\(11, 16, 32, ([0-9.]+)\) 0, rgba\(11, 16, 32, \1\) ([0-9.]+)%, rgba\(11, 16, 32, 0\) ([0-9.]+)%\)/);
   const peak = Number(scrim?.[1]), plateau = Number(scrim?.[2]), zero = Number(scrim?.[3]);
   const textWidth = Number(css.match(/\.hero \{[^}]*?max-width: ([0-9.]+)%/)?.[1]);
@@ -75,9 +75,9 @@ describe('palette contrast (WCAG AA)', () => {
       it(`hero text ${fg} on the full scrim over the ${label} (${px}) >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, peak, px)))).toBeGreaterThanOrEqual(4.5));
     }
   }
-  // Header links sit on the picture at the top right (the moon is there: brightest pixel rgb(236, 251, 253)) with their own slim navy backing; the brand sits on the left scrim.
+  // Header links sit on the picture at the top right (the moon is there: about rgb(248, 255, 255)) with their own slim navy backing; the brand sits on the left scrim.
   const linksAlpha = alphaOf(/\.links \{[^}]*?background: rgba\(11, 16, 32, ([0-9.]+)\)/);
-  for (const [label, px] of [['top strip', [172, 185, 199]], ['moon', [236, 251, 253]]] as [string, Rgb][]) {
+  for (const [label, px] of [['top strip', [172, 185, 199]], ['moon', [248, 255, 255]]] as [string, Rgb][]) {
     for (const fg of textOnPicture) it(`header link ${fg} on its 0.85 backing over the ${label} (${px}) >= 4.5:1`, () => expect(ratio(vars[fg]!, hex(over(navy, linksAlpha, px)))).toBeGreaterThanOrEqual(4.5));
   }
   it('header link backing is a slim pill behind the links only, not a band across the whole width', () => {
@@ -89,11 +89,62 @@ describe('palette contrast (WCAG AA)', () => {
     expect(narrow).toMatch(/\.sky \{ position: relative;[^}]*aspect-ratio: 16 \/ 9/);
     expect(narrow).toMatch(/\.hero \{ max-width: none/);
   });
-  // horizon.webp behind the graveyard: brightest area about rgb(67, 73, 81) (owner's estimate), single brightest pixel rgb(109, 117, 125), under a 0.5 navy veil.
+  // horizon.webp behind the graveyard: brightest blurred area about rgb(91, 100, 110), single brightest pixel rgb(119, 128, 141), under a 0.6 navy veil.
   const veil = alphaOf(/\.gy-wrap \{[^}]*?linear-gradient\(rgba\(11, 16, 32, ([0-9.]+)\), rgba\(11, 16, 32, \1\)\)/);
   it('the horizon veil exists', () => expect(veil).toBeGreaterThan(0));
-  for (const [label, px] of [['brightest area', [67, 73, 81]], ['brightest pixel', [109, 117, 125]]] as [string, Rgb][]) {
+  for (const [label, px] of [['brightest area', [91, 100, 110]], ['brightest pixel', [119, 128, 141]]] as [string, Rgb][]) {
     it(`mist tick labels on the horizon ${label} (${px}), with and without the veil: with >= 4.5:1`, () => expect(ratio(vars['mist']!, hex(over(navy, veil, px)))).toBeGreaterThanOrEqual(4.5));
   }
-  it('without the veil the brightest horizon area would fail for mist (so the veil is needed)', () => expect(ratio(vars['mist']!, hex([67, 73, 81]))).toBeLessThan(4.5));
+  it('without the veil the brightest horizon area would fail for mist (so the veil is needed)', () => expect(ratio(vars['mist']!, hex([91, 100, 110]))).toBeLessThan(4.5));
+
+  // Batch J: the design system. Surfaces, the badge pill, the segmented chips, row labels and the faint dotted ticks.
+  const surfaces = ['surfa', 'surfb', 'inset'];
+  for (const bg of surfaces) {
+    for (const fg of ['bone', 'mist', 'ecto']) it(`text ${fg} on surface ${bg} >= 4.5:1`, () => expect(ratio(vars[fg]!, vars[bg]!)).toBeGreaterThanOrEqual(4.5));
+  }
+  it('surface colours are the spec ones (#151d36 to #10172b, darker inset)', () => {
+    expect(vars).toMatchObject({ surfa: '#151d36', surfb: '#10172b' });
+    expect(lum(vars['inset']!)).toBeLessThan(lum(vars['surfb']!));
+  });
+  for (const bg of ['navy', 'surfa', 'surfb']) it(`blood accent bar on ${bg} >= 3:1`, () => expect(ratio(vars['blood']!, vars[bg]!)).toBeGreaterThanOrEqual(3));
+  it('ecto accent bar on the surface >= 3:1', () => expect(ratio(vars['ecto']!, vars['surfa']!)).toBeGreaterThanOrEqual(3));
+  it('BLOCK pill: white on blood >= 4.5:1; WARN pill: navy on ecto >= 4.5:1', () => {
+    expect(css).toMatch(/\.block \.badge \{ background: var\(--blood\); color: #ffffff; \}/);
+    expect(ratio('#ffffff', vars['blood']!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(vars['navy']!, vars['ecto']!)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('selected chip: bone on the whole moss to mosshi gradient >= 4.5:1; plain chips mist on inset', () => {
+    for (const end of [vars['moss']!, vars['mosshi']!]) expect(ratio(vars['bone']!, end)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(vars['mist']!, vars['inset']!)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('primary button: navy on ecto; secondary: bone on the page and on surfaces; its 30 % hairline is decoration (the label carries the meaning)', () => {
+    expect(ratio(vars['navy']!, vars['ecto']!)).toBeGreaterThanOrEqual(4.5);
+    for (const bg of ['navy', 'surfa', 'surfb']) expect(ratio(vars['bone']!, vars[bg]!)).toBeGreaterThanOrEqual(4.5);
+  });
+  // Row labels: navy 0.75 over the horizon or a stone. Worst cases: the brightest horizon pixel and a pure white pixel (a stone highlight).
+  const rowAlpha = Number(css.match(/\.row-labels \{[^}]*?linear-gradient\(90deg, rgba\(11, 16, 32, ([0-9.]+)\)/)?.[1]);
+  it('the row-label column is navy 0.75', () => expect(rowAlpha).toBe(0.75));
+  for (const [label, px] of [['brightest horizon pixel', [119, 128, 141]], ['white pixel', [255, 255, 255]]] as [string, Rgb][]) {
+    it(`row label name (bone) on the 0.75 column over the ${label} >= 4.5:1`, () => expect(ratio(vars['bone']!, hex(over(navy, rowAlpha, px)))).toBeGreaterThanOrEqual(4.5));
+  }
+  it('row count pill: mist on navy >= 4.5:1', () => expect(ratio(vars['mist']!, vars['navy']!)).toBeGreaterThanOrEqual(4.5));
+  it('year labels (mist) keep AA on the horizon under the 0.6 veil; the dotted tick lines are faint decoration', () => {
+    expect(veil).toBeGreaterThanOrEqual(0.6);
+    expect(css).toMatch(/\.tick \{ stroke: rgba\(232, 226, 208, 0\.18\); stroke-width: 1; stroke-dasharray: 1 5;/);
+    expect(css).toMatch(/\.tick-label \{ fill: var\(--mist\)[^}]*small-caps/);
+  });
+  it('focus ring ecto on the horizon veil and on the inset surface >= 3:1', () => {
+    expect(ratio(vars['ecto']!, hex(over(navy, veil, [119, 128, 141])))).toBeGreaterThanOrEqual(3);
+    expect(ratio(vars['ecto']!, vars['inset']!)).toBeGreaterThanOrEqual(3);
+  });
+  it('the red edge tint falls to a faint steady 0.14 (half of the old 0.28), also under reduced motion', () => {
+    expect(css).toMatch(/\.edge-block \{ opacity: 0\.14;/);
+    expect(css).toMatch(/@keyframes edge-flash \{[^\n]*100% \{ opacity: 0\.14; \}/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.edge-block \{ opacity: 0\.14; \}/);
+  });
+  it('the content column is 1200 px, panels have a hairline edge, 14 px radius and the soft shadow', () => {
+    expect(css).toMatch(/--col: 1200px/);
+    expect(css).toMatch(/border-radius: 14px;\n  box-shadow: 0 0 0 1px var\(--hair\), inset 0 1px 0 rgba\(255, 255, 255, 0\.04\), 0 12px 32px rgba\(0, 0, 0, 0\.35\)/);
+    expect(css).toMatch(/--hair: rgba\(232, 226, 208, 0\.12\)/);
+  });
 });

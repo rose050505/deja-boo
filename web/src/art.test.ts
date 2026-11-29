@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync, existsSync } from 'node:fs';
-import { BIG_GHOST_H, BIG_GHOST_RISE, BIG_GHOST_SINK, BIG_GHOST_W, PCT_GAP, PCT_W, artUrl, bigGhostExtent, bigGhostSpec, hasTexture, TEXTURE_MIN_W } from './art.ts';
+import { BIG_GHOST_H, BIG_GHOST_RISE, BIG_GHOST_SINK, BIG_GHOST_W, CRACKED_STONE, PCT_GAP, PCT_W, PLAIN_STONES, SMALL_GHOST_H, SMALL_GHOST_SINK, SMALL_GHOST_W, artUrl, bigGhostExtent, bigGhostSpec, smallGhostSpec, stoneSprite } from './art.ts';
 import { ghostOpacity } from './summon.ts';
 import { GHOST_RISE, layoutStones } from './layout.ts';
 import { centerInView } from './first-screen.ts';
@@ -13,9 +13,11 @@ const view = read('./graveyard-view.ts');
 const sim = fc.double({ min: 0, max: 1, noNaN: true });
 
 describe('big ghost picture', () => {
-  it('is about 140 px tall with the ghost.webp aspect ratio (257x480)', () => {
-    expect(BIG_GHOST_H).toBe(140);
-    expect(Math.abs(BIG_GHOST_W / BIG_GHOST_H - 257 / 480)).toBeLessThan(0.005);
+  it('is 120 px tall with the ghost.webp aspect ratio (373x400), 112 px wide', () => {
+    expect(BIG_GHOST_H).toBe(120);
+    expect(BIG_GHOST_W).toBe(112);
+    expect(Math.abs(BIG_GHOST_W / BIG_GHOST_H - 373 / 400)).toBeLessThan(0.005);
+    expect(BIG_GHOST_SINK).toBe(20);
   });
   it('opacity equals ghostOpacity(similarity); the image bottom sinks into the stone; percentage is beside it', () => {
     fc.assert(fc.property(sim, p => {
@@ -28,11 +30,26 @@ describe('big ghost picture', () => {
       expect(g.href.endsWith('art/ghost.webp')).toBe(true);
     }));
   });
-  it('the view draws the big ghost as an <image> and keeps the glyph for the small ones', () => {
-    expect(view).toMatch(/if \(big\) \{[\s\S]*s\('image'/);
-    expect(view).toMatch(/class: 'ghost-body'[\s\S]*GHOST_PATH/);
+  it('small ghosts are the same picture at about 34x36 px, opacity = ghostOpacity(similarity), percentage right of the image', () => {
+    expect([SMALL_GHOST_W, SMALL_GHOST_H]).toEqual([34, 36]);
+    fc.assert(fc.property(sim, p => {
+      const g = smallGhostSpec(p);
+      expect(g.opacity).toBe(ghostOpacity(p));
+      expect(g.href.endsWith('art/ghost.webp')).toBe(true);
+      expect([g.width, g.height]).toEqual([SMALL_GHOST_W, SMALL_GHOST_H]);
+      expect(g.y + g.height).toBe(SMALL_GHOST_SINK);
+      expect(g.pctX).toBeGreaterThan(g.x + g.width);
+      expect(g.pct).toBe(`${Math.round(p * 100)}%`);
+    }));
+  });
+  it('the view draws every ghost as an <image> from the spec; the glyph is only a hidden fallback', () => {
+    expect(view).toMatch(/big \? bigGhostSpec\(similarity\) : smallGhostSpec\(similarity\)/);
+    expect(view).toMatch(/class: 'ghost-img', href: g\.href[\s\S]*opacity: g\.opacity/);
+    expect(view).toMatch(/class: 'ghost-fallback'[\s\S]*GHOST_PATH/);
     expect(view).toContain("'pointer-events': 'none'");
     expect(view).toMatch(/ghostGlyph\(similarity, box, ghostScale\(index\+\+\)\)/);
+    expect(css).toMatch(/\.ghost \.ghost-fallback \{ display: none; \}/);
+    expect(css).toMatch(/\.ghost\.noimg \.ghost-fallback \{ display: inline; \}/);
   });
   it('centring extent covers the stone, the whole picture and the percentage, sized from the image', () => {
     fc.assert(fc.property(fc.integer({ min: 0, max: 5000 }), fc.integer({ min: 0, max: 5000 }), fc.integer({ min: 16, max: 52 }), (x, y, w) => {
@@ -46,6 +63,13 @@ describe('big ghost picture', () => {
       expect(e.left).toBeLessThanOrEqual(x);
       expect(e.right).toBeGreaterThanOrEqual(x + w);
     }));
+  });
+  it('the extent is built from the 112x120 picture with 20 px sunk: 100 px above the stone, 112 + 8 + 60 px wide', () => {
+    const e = bigGhostExtent({ x: 1000, y: 300, w: 40, h: 52 });
+    expect(e.top).toBe(200);
+    expect(e.bottom).toBe(352);
+    expect(e.left).toBe(1020 - 56);
+    expect(e.right).toBe(1020 + 56 + 8 + 60);
   });
   it('1280x720 and 375x812: the ghost, stone and percentage fit and are inside the view after centring', () => {
     const box = { x: 1200, y: 400, w: 52, h: 68 };
@@ -72,22 +96,47 @@ describe('big ghost picture', () => {
   });
 });
 
-describe('stone texture', () => {
-  it('only stones at least TEXTURE_MIN_W wide get the overlay (monotone)', () => {
-    fc.assert(fc.property(fc.integer({ min: 1, max: 80 }), w => hasTexture(w + 1) >= hasTexture(w)));
-    expect(hasTexture(TEXTURE_MIN_W)).toBe(true);
-    expect(hasTexture(TEXTURE_MIN_W - 1)).toBe(false);
+describe('tombstone sprites', () => {
+  const ids = fc.string({ minLength: 1, maxLength: 40 });
+  it('property: the choice is stable, cracked stones always get the cracked sprite, the others one of the four plain designs', () => {
+    fc.assert(fc.property(ids, id => {
+      expect(stoneSprite(id, true)).toBe(CRACKED_STONE);
+      expect(stoneSprite(id, false)).toBe(stoneSprite(id, false));
+      expect(PLAIN_STONES).toContain(stoneSprite(id, false));
+    }));
   });
-  it('the overlay does not catch pointer events and keeps the body strokes', () => {
-    expect(view).toMatch(/class: 'tex', fill: 'url\(#stone-tex\)', 'pointer-events': 'none'/);
-    expect(css).toMatch(/\.stone\.cracked \.body \{ stroke: var\(--blood\)/);
-    expect(css).toMatch(/\.stone\.haunted \.body \{ stroke: var\(--ecto\)/);
+  it('all four plain designs are used across many ids', () => {
+    const seen = new Set(Array.from({ length: 200 }, (_, i) => stoneSprite(`id-${i}`, false)));
+    expect(seen.size).toBe(4);
+  });
+  it('the view draws one <image> per stone, bottom-aligned, under an invisible hit path; no texture code is left', () => {
+    expect(view).toMatch(/class: 'sprite', href: artUrl\(stoneSprite\(t\.id, cracked\)\)[\s\S]*preserveAspectRatio: 'xMidYMax meet'/);
+    expect(view).toMatch(/class: 'body', fill: 'url\(#stone-grad\)', 'pointer-events': 'all'/);
+    expect(view).not.toMatch(/stone-tex|hasTexture|stone-texture/);
+    expect(view).not.toMatch(/class: 'crack'/);
+  });
+  it('the gradient body is the fallback: hidden only after the sprite loaded; a failed sprite is removed', () => {
+    expect(css).toMatch(/\.stone\.has-sprite \.body \{ fill: transparent; stroke: none; \}/);
+    expect(view).toMatch(/'load'[\s\S]*'has-sprite'[\s\S]*, true\)/);
+    expect(view).toMatch(/'error'[\s\S]*t\.remove\(\)/);
+  });
+  it('hover lifts 2 px with an ecto shadow, focus keeps a visible ring, haunted glows; no per-stone animation loop', () => {
+    expect(css).toMatch(/\.stone:hover \.sprite \{ translate: 0 -2px; filter: drop-shadow\(0 0 6px rgba\(124, 255, 178/);
+    expect(css).toMatch(/\.stone:focus-visible \.sprite \{ filter: drop-shadow\(0 0 2px var\(--ecto\)\)/);
+    expect(css).toMatch(/\.stone\.has-sprite:focus-visible \.body \{ stroke: var\(--ecto\)/);
+    expect(css).toMatch(/\.stone\.haunted \.sprite \{ filter: drop-shadow/);
+    expect(css).not.toMatch(/infinite[^;]*\n?[^}]*\.stone/);
+    expect(css).not.toMatch(/\.stone[^{]*\{[^}]*animation:[^}]*infinite/);
+  });
+  it('the crack flash is a red drop-shadow pulse on haunted cracked stones', () => {
+    expect(css).toMatch(/\.stone\.haunted\.cracked \.sprite \{ animation: crack-flash/);
+    expect(css).toMatch(/@keyframes crack-flash \{[^\n]*rgba\(255, 70, 50/);
   });
 });
 
 describe('artwork wiring', () => {
-  it('all four files exist and are referenced through the base path, never an external URL', () => {
-    for (const f of ['hero.webp', 'hero-800.webp', 'ghost.webp', 'horizon.webp', 'stone-texture.webp']) expect(existsSync(new URL(`../public/art/${f}`, import.meta.url))).toBe(true);
+  it('every artwork file exists and are referenced through the base path, never an external URL', () => {
+    for (const f of ['hero.webp', 'hero-800.webp', 'ghost.webp', 'horizon.webp', 'stone-round.webp', 'stone-gothic.webp', 'stone-cross.webp', 'stone-scroll.webp', 'stone-cracked.webp']) expect(existsSync(new URL(`../public/art/${f}`, import.meta.url))).toBe(true);
     expect(artUrl('ghost.webp')).toMatch(/art\/ghost\.webp$/);
     for (const text of [css, html, view]) expect(text).not.toMatch(/https?:\/\/[^"')\s]*\.webp/);
   });
