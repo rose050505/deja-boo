@@ -79,6 +79,7 @@ This folder keeps the console output of those runs, together with the reviewer p
 | `r33_fixture_scroll.log` | `r33_fixture_scroll_prompt.md` | Live check of r32: `haunted-http` still opened on an empty frame. The previous view's ResizeObserver and scroll listener kept re-centring on the old stone; they are now removed on every chip switch |
 | `r34_try_pick.log` | `r34_try_pick_prompt.md` | On click, `try` replayed a Revert whose code came back and is still at HEAD. It now prefers tombstones that are gone at HEAD, and notes it when it has to fall back |
 | `r35_try_top_hit.log` | `r35_try_top_hit_prompt.md` | r34's click pick named one tombstone in its first line and another in the alarm (the same lines were deleted twice). A candidate now counts only if `check` shows it first |
+| `r36_video_link.log` | `r36_video_link_prompt.md` | The page's three video links and spec E2 now point to the final video, https://youtu.be/6Q-BQme9Lf4 |
 | `experiments/E1a.log` … `E3.log` | (script in the reviewer's workspace, described in `research/agent-experiments.md`) | Experiments for the review's questions: instruction only (no guard) ×2, vague prompt with and without the guard |
 
 ## Rehearsals: Kiro as the test subject

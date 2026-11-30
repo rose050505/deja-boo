@@ -14,7 +14,7 @@ AI coding agents don't read git history. Ask one to "add caching" and it may hap
 
 **🪦 Live demo: https://rose050505.github.io/deja-boo/** (paste a snippet and see whether it died in one of the sample repositories; for your own repository, run the CLI below and open its graveyard on the page)
 
-**🎥 Demo video (2:54): https://youtu.be/E0bHgE6uA8I** (Kiro CLI with and without the guard on real psf/requests history)
+**🎥 Demo video (2:58): https://youtu.be/6Q-BQme9Lf4** (Kiro CLI with and without the guard on real psf/requests history)
 
 ## Status
 All four specs are implemented, with 890 unit and property tests (two real-history tests also need a local psf/requests clone and are skipped without one).

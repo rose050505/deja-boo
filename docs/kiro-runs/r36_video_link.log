@@ -1,0 +1,21 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All the old-video links now point to https://youtu.be/6Q-BQme9Lf4, and the change is committed as 987f1d1 ("Point demo video links to the final video (Kiro CLI)"). I didn't push.
+
+- **Files changed:** `web/index.html` (the header link, the hero button and the judges list item), `web/src/first-screen.ts`, and E2 in `.kiro/specs/haunted-graveyard/requirements.md`.
+- **Tests:** no test checks the URL, so none needed changing.
+- **Leftover search:** `E0bHgE6uA8I` no longer appears anywhere outside `docs/` and `README.md`. It still appears in `docs/kiro-runs/`, which I left alone as instructed. I didn't search `README.md`.
+- **Checks:** `npm test` passed with 890 tests in 63 files. `npx tsc --noEmit`, `npm run web:check`, `npm run build` and `npm run web:build` all passed.
+- **Uncommitted files:** `README.md` already had uncommitted changes before I started, and I left it as it was. The two untracked `docs/kiro-runs/r36_*` files are also still uncommitted.
