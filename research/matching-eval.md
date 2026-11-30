@@ -122,7 +122,7 @@ A comeback is one commit (one patch), however many tombstones it brings back: th
 
 The web app lists 4,795 of the 5,146 tombstones: the alive-at-HEAD ones are not watched and not shown, unless their cause of death is a Revert. Its stats strip counts the comebacks of the listed tombstones (20, 7 via Revert) and says that counting all tombstones gives 26. `npm run web:data` re-attached the obituaries already fetched (`<clone>/.deja-boo/obituaries.json`, no new requests); 4 tombstones that carried one are gone with the skip list (axios 1, flask 3: `LICENSE` and `sponsors.json` blocks).
 
-Before post-review fixes 3 the same clones gave 6,301 tombstones, 660 alive, 50 revival records (6 via Revert by the old count). The hand-labelled results are in sections 9 and 11.
+Before post-review fixes 3 the same clones gave 6,301 tombstones, 660 alive, 50 revival records (6 via Revert by the old count). The labels, all made case by case by an AI reviewer, are in sections 9 and 11.
 
 ## 7. End-to-end on the real history (2026-11-24, Kiro CLI 3.5.0)
 
@@ -154,7 +154,7 @@ A reviewer ran Déjà Boo on three repos it had never been tuned on: pallets/cli
 | requests | 730 | 730 | 706 | 24 |
 | **total** | **6,301** | **6,166** | **5,970** | **196 (3.2%)** |
 
-The cost is real. Six revivals disappear with the dropped tombstones (50 to 44), none of them via Revert. They belong to five tombstones, and all five are in the hand-labelled sets: 2 were judged *real* re-additions (express `lib/utils.js` e66667e4, flask `src/flask/cli.py` 4f03a769), 1 reformat, 1 move, 1 boilerplate. So the default trades 2 of the 12 clearly real revivals (each a 4 to 5 line block with 3 hashes) for the removal of 3 of 3 false alarms in the reviewer's probes. To keep such tombstones, index with `--min-hashes 1` and set `"minHashes": 1` in `.deja-boo/config.json`. The threshold was set by the reviewer's numbers, not tuned here, and this table is the evidence for it. The false-alarm side was measured only on the reviewer's three probes and on the HEAD sweep below.
+The cost is real. Six revivals disappear with the dropped tombstones (50 to 44), none of them via Revert. They belong to five tombstones, and all five are in the AI-labelled sets: 2 were judged *real* re-additions (express `lib/utils.js` e66667e4, flask `src/flask/cli.py` 4f03a769), 1 reformat, 1 move, 1 boilerplate. So the default trades 2 of the 12 clearly real revivals (each a 4 to 5 line block with 3 hashes) for the removal of 3 of 3 false alarms in the reviewer's probes. To keep such tombstones, index with `--min-hashes 1` and set `"minHashes": 1` in `.deja-boo/config.json`. The threshold was set by the reviewer's numbers, not tuned here, and this table is the evidence for it. The false-alarm side was measured only on the reviewer's three probes and on the HEAD sweep below.
 
 **Comment fragments.** A deleted hunk that holds only `*`, `/*`, `*/`, `//` or `#` lines and blanks is no longer a block. The diff's own context tells when a hunk starts inside a `/* ... */`; the lines up to the closer are removed. Effect: axios 4, express 32, got 4, koa 3 tombstones fewer (click, black, flask, httpie, requests: 0). The koa JSDoc probe (`Return request header. / @return {Object} / @api public`) now exits 0.
 
@@ -184,7 +184,7 @@ The benchmark test in `src/cli/hook-command.test.ts` writes a 4,000-line file wi
 
 ## 9. Post-review fixes 4: deaths that were not deaths, revivals that were not revivals (2026-11-24)
 
-A reviewer opened every one of the 50 revivals the 11-22 miner reported, in git (`research/labels/revivals-50-hand.jsonl`), and independently searched the same repos for true re-additions (`true-readds-21.jsonl`). Only 20 of the 50 were real (18 distinct events). The 27 false ones were reformats (13), moves or refactors where the code stayed alive (6), common boilerplate written again in another file (4), re-adds on a branch that does not contain the death commit (3) and one duplicate patch. 22 of the 27 had at least 98% of the tombstone's fingerprint still in the tree right after the death commit: the code never died. Of the 21 true re-additions, the old miner found 12.
+An AI reviewer opened every one of the 50 revivals the 11-22 miner reported, in git (`research/labels/revivals-50-hand.jsonl`; "hand" in the file names means one by one, not by a human), and independently searched the same repos for true re-additions (`true-readds-21.jsonl`). Only 20 of the 50 were real (18 distinct events). The 27 false ones were reformats (13), moves or refactors where the code stayed alive (6), common boilerplate written again in another file (4), re-adds on a branch that does not contain the death commit (3) and one duplicate patch. 22 of the 27 had at least 98% of the tombstone's fingerprint still in the tree right after the death commit: the code never died. Of the 21 true re-additions, the old miner found 12.
 
 ### Causes and fixes
 
@@ -266,7 +266,7 @@ The reviewer's own 10 rewrites are not in `research/labels/`, so their 2-of-10 r
 
 ## 11. Post-review fixes 5: comebacks that were not, and the margin (2026-11-24)
 
-The reviewer labelled the 14 revival records the fixes-4 miner reported that were in no label file (`research/labels/revivals-new-hand.jsonl`): 3 real, 1 ambiguous, 10 false. With the earlier files, the fixes-4 miner's 32 comebacks were 20 real, 2 ambiguous, 10 false. Causes of the 10 false, and what changed:
+The AI reviewer labelled the 14 revival records the fixes-4 miner reported that were in no label file (`research/labels/revivals-new-hand.jsonl`): 3 real, 1 ambiguous, 10 false. With the earlier files, the fixes-4 miner's 32 comebacks were 20 real, 2 ambiguous, 10 false. Causes of the 10 false, and what changed:
 
 | Cause | Fix | Result |
 |---|---|---|
