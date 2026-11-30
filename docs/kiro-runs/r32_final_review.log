@@ -1,0 +1,33 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both fixes are committed as 1e664b5. All five checks pass: `npm test`, `npx tsc --noEmit`, `npm run web:check`, `npm run build` and `npm run web:build`. The test count is 886 tests across 63 files.
+
+- **Stat list:** the label now reads `comebacks via Revert (listed tombstones)`. The note says "… gives N (M via Revert)." with both numbers taken from `revivalsAllTombstones` and `revivalsViaRevertAllTombstones` in `stats.json`. The sentence stays out when `revivalsAllTombstones` is missing. If only the Revert field is missing, the "(M via Revert)" part is dropped.
+- **Chip scroll:** `mountGraveyard` now remembers which graveyard each frame last showed. When a different graveyard is mounted, it scrolls the frame to the top-left. Re-rendering the same graveyard leaves the scroll alone, and the existing centering on an open stone still runs afterward. I haven't run this in a browser.
+- **Tests:** I added two tests to `web/src/review-fixes.test.ts`. `renderStats` isn't exported, so they check the source text for the new wording and the scroll-reset condition. They don't render the page.
+
+Two untracked files remain in `docs/kiro-runs/` (`r32_final_review.log` and `r32_final_review_prompt.md`). They were there before I started and I left them alone.
