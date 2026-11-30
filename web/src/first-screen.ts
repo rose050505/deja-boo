@@ -19,7 +19,7 @@ export const EVIDENCE = {
   labels: 'https://github.com/rose050505/deja-boo/tree/main/research/labels',
   readme: 'https://github.com/rose050505/deja-boo#why-it-matters',
   setup: 'https://github.com/rose050505/deja-boo#use-it-on-your-repo',
-  video: 'https://youtu.be/E0bHgE6uA8I',
+  video: 'https://youtu.be/6Q-BQme9Lf4',
 } as const;
 
 export interface Headline {

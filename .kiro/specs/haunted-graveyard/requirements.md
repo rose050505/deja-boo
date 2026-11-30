@@ -63,7 +63,7 @@ Source: reviewer's side-by-side at 1440x900 with five other entries, and a first
 
 ### REQ-8: Judge path (Batch E)
 - **E1.** When the visitor presses the demo button, the page shall paste the real requests code (`docs/kiro-runs/rehearsal_requests2023_guarded.diff`, without the acknowledgement comment), select `requests` and summon, raising a36a5b61502a63ed9b4b2b875e7420e118a72156 at block with the obituary line. haunted-http stays as the last chip, labelled as a fixture; its data file name is unchanged.
-- **E2.** The header shall link Demo video (https://youtu.be/E0bHgE6uA8I), Repository (https://github.com/rose050505/deja-boo) and Devpost (https://devpost.com/software/deja-boo), each in a new tab with `rel="noopener noreferrer"`. The page shall carry Open Graph and Twitter card meta (`og:title`, `og:description`, `og:image` absolute at https://rose050505.github.io/deja-boo/og.jpg, `og:url`, `twitter:card` = `summary_large_image`).
+- **E2.** The header shall link Demo video (https://youtu.be/6Q-BQme9Lf4), Repository (https://github.com/rose050505/deja-boo) and Devpost (https://devpost.com/software/deja-boo), each in a new tab with `rel="noopener noreferrer"`. The page shall carry Open Graph and Twitter card meta (`og:title`, `og:description`, `og:image` absolute at https://rose050505.github.io/deja-boo/og.jpg, `og:url`, `twitter:card` = `summary_large_image`).
 
 ### REQ-9: First screen (Batch F)
 - **F1.** The page shall open with a hero above the fold at 1440x900 and 375 px: one large sentence, one subline, one primary button (the E1 demo) and the video link. Proposed copy: "Your AI agent just rewrote code that was reverted in 2020." / "Déjà Boo stops it, and shows why the code died."
