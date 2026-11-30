@@ -6,7 +6,7 @@ import { bigGhostExtent, bigGhostSpec, pctSide, smallGhostSpec, stoneSprite, art
 import { tombstoneCount } from './card-text.ts';
 import { readingOrder, rovingTarget } from './roving.ts';
 import { mountGhost, type GhostHandle } from './ghost.ts';
-import { REVERT_STONE_LABEL, centerInView, initialStoneId, labelPlacement, tipPosition, tooltipFor } from './first-screen.ts';
+import { REVERT_STONE_LABEL, centerInView, initialStoneId, labelPlacement, replaceCleanup, tipPosition, tooltipFor } from './first-screen.ts';
 import { OBITUARY_NOTE, excerptText, obituaryHeading, obituaryRefs, titleText } from './obituary-text.ts';
 
 /** Empty sky above the first row (px, matches `.gy-inner` padding-top) so the large ghost is never cut off. */
@@ -135,6 +135,8 @@ if (typeof document !== 'undefined') document.addEventListener('keydown', e => {
 
 /** Which graveyard each frame last showed, so a different one starts at the left edge. */
 const mountedRepo = new WeakMap<HTMLElement, string>();
+/** Stops the previous view's scroll listener and ResizeObserver on this frame; without it a hidden view re-centres the new graveyard on its own stone. */
+const mountedCleanup = new WeakMap<HTMLElement, () => void>();
 
 export function mountGraveyard(
   scroll: HTMLElement,
@@ -251,23 +253,29 @@ export function mountGraveyard(
     const to = centerInView(ext, scroll.clientWidth, scroll.clientHeight, labelW());
     scroll.scrollTo({ ...to, behavior });
   };
+  const stops: (() => void)[] = [];
   if (openBox) {
     centerFocus('auto');
     placeLabel();
     let raf = 0;
-    scroll.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(placeLabel); }, { passive: true });
+    const onScroll = (): void => { cancelAnimationFrame(raf); raf = requestAnimationFrame(placeLabel); };
+    scroll.addEventListener('scroll', onScroll, { passive: true });
+    stops.push(() => { cancelAnimationFrame(raf); scroll.removeEventListener('scroll', onScroll); });
   }
 
   if (typeof ResizeObserver !== 'undefined') {
     // The evidence card is laid out beside the graveyard after haunt(), which narrows this area: centre again for the new width.
     let lastW = scroll.clientWidth;
-    new ResizeObserver(() => {
+    const ro = new ResizeObserver(() => {
       if (scroll.clientWidth === lastW) return;
       lastW = scroll.clientWidth;
       centerFocus('auto');
       placeLabel();
-    }).observe(scroll);
+    });
+    ro.observe(scroll);
+    stops.push(() => ro.disconnect());
   }
+  replaceCleanup(mountedCleanup, scroll, () => { for (const stop of stops) stop(); });
 
   // F5: epitaph tooltip next to the stone, on hover and keyboard focus; Esc hides it.
   const wrap = scroll.parentElement!;

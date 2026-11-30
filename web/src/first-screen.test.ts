@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import fc from 'fast-check';
-import { CONFIRMED_REAL, CONFIRMED_REAL_VIA_REVERT, centerInView, headlineNumbers, initialStoneId, tipPosition, tooltipFor } from './first-screen.ts';
+import { CONFIRMED_REAL, CONFIRMED_REAL_VIA_REVERT, centerInView, headlineNumbers, initialStoneId, replaceCleanup, tipPosition, tooltipFor } from './first-screen.ts';
 import { DEMO_STONE_ID } from './demo-snippet.ts';
 import { epitaph } from './layout.ts';
 import type { SiteStats, WebTombstone } from './data.ts';
@@ -98,5 +98,26 @@ describe('centerInView', () => {
   it('narrowing the area moves the target: the old width gives a different scrollLeft', () => {
     const box = { left: 900, right: 1000, top: 0, bottom: 100 };
     expect(centerInView(box, 1000, 500, 150).left).not.toBe(centerInView(box, 700, 500, 150).left);
+  });
+});
+
+describe('replaceCleanup', () => {
+  it('runs the previous cleanup once and keeps only the newest (the old view must not re-centre the new graveyard)', () => {
+    fc.assert(fc.property(fc.integer({ min: 1, max: 20 }), n => {
+      const key = {};
+      const held = new WeakMap<object, () => void>();
+      const runs = new Array<number>(n).fill(0);
+      runs.forEach((_, i) => replaceCleanup(held, key, () => { runs[i]!++; }));
+      expect(runs.slice(0, -1).every(c => c === 1)).toBe(true);
+      expect(runs[n - 1]).toBe(0);
+      held.get(key)!();
+      expect(runs[n - 1]).toBe(1);
+    }));
+  });
+  it('the graveyard view registers its observer and scroll listener for cleanup', () => {
+    const v = read('./graveyard-view.ts');
+    expect(v).toContain('replaceCleanup(mountedCleanup, scroll');
+    expect(v).toContain('ro.disconnect()');
+    expect(v).toContain("scroll.removeEventListener('scroll', onScroll)");
   });
 });

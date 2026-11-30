@@ -100,3 +100,13 @@ export function centerInView(box: Extent, clientWidth: number, clientHeight: num
     top: Math.max(0, axis(box.top, box.bottom, clientHeight)),
   };
 }
+
+/**
+ * Store `next` as the cleanup for `key` and first run the cleanup stored before it, so a frame that is mounted again never keeps the old view's observers.
+ * Invariant: after the call exactly one cleanup is held for `key`, and each stored cleanup runs at most once.
+ */
+export function replaceCleanup<K extends object>(held: WeakMap<K, () => void>, key: K, next: () => void): void {
+  const prev = held.get(key);
+  held.set(key, next);
+  prev?.();
+}
