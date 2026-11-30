@@ -1,0 +1,103 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Reuse that playwright-core from outside the repo; start the dev server and measure.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Implement a pure `replaceCleanup` helper, use it for the observer and scroll listener.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The cause was neither of your two guesses. `centerFocus` and the layout boxes are correct. The old view's `ResizeObserver` was never disconnected.
+
+**What was wrong.** Each `mountGraveyard` call added a `ResizeObserver` and a scroll listener on the shared `#gy-scroll` and never removed them. After a summon, the evidence card narrows the frame. Switching to the `haunted-http (fixture)` chip removes the card, so the frame gets wider and the old view's observer fires. It then re-centred its own `requests` ghost focus (x≈1216 in `requests` coordinates) on the new graveyard. I reproduced this by running the demo summon first and then clicking the chip, in Chrome via Playwright. On a clean load with no summon, `haunted-http` was already at `scrollLeft` 0.
+
+**Fix.** `replaceCleanup` is a new pure helper in `web/src/first-screen.ts`. `graveyard-view.ts` now registers the observer disconnect and the scroll-listener removal through it, so each mount first stops the previous view's observers.
+
+**Checked live with the demo summon first, then each chip.**
+
+| Graveyard | 1440×900 | 375×812 |
+|---|---|---|
+| `haunted-http` | `scrollLeft` 0, its stone visible (before the fix: `scrollLeft` 1040, stone off-screen) | `scrollLeft` 0, stone visible |
+| `requests` | demo stone centred, `scrollLeft` 1035, same as before | `scrollLeft` 1429, same as before |
+| `express` | first stones visible | first stones visible |
+
+My Chrome window gave a 1152 px frame, not the 790 px you measured. The bug was the same, with 1040 instead of 1216 for the leftover scroll.
+
+**Tests and checks.** I added a property test for `replaceCleanup` and a source check that the view registers its cleanups. `npm test` passes with 888 tests (was 886) across 63 files. `npx tsc --noEmit`, `npm run web:check`, `npm run build` and `npm run web:build` all pass.
+
+**Commit.** `d27d7e9` ends with "(Kiro CLI)". I didn't push, use `git stash`, or touch `README.md` or `docs/`. The two untracked `docs/kiro-runs/r33_*` files were already there and I left them out of the commit. I removed my temporary scripts and stopped the dev server.

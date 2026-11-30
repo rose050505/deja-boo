@@ -17,7 +17,7 @@ AI coding agents don't read git history. Ask one to "add caching" and it may hap
 **🎥 Demo video (2:54): https://youtu.be/E0bHgE6uA8I** (Kiro CLI with and without the guard on real psf/requests history)
 
 ## Status
-All four specs are implemented, with 886 unit and property tests (two real-history tests also need a local psf/requests clone and are skipped without one).
+All four specs are implemented, with 888 unit and property tests (two real-history tests also need a local psf/requests clone and are skipped without one).
 - ✅ **Graveyard miner** (`deja-boo index`): spec [`graveyard-miner`](.kiro/specs/graveyard-miner/). Indexes express (5,701 commits) in about 30 s.
 - ✅ **Revenant watch**: `deja-boo check`, the Kiro guard hooks (`PreToolUse` write + `Stop` diff) and the MCP server. Spec [`revenant-watch`](.kiro/specs/revenant-watch/).
 - ✅ **Haunted graveyard** web app, deployed to GitHub Pages. Spec [`haunted-graveyard`](.kiro/specs/haunted-graveyard/).

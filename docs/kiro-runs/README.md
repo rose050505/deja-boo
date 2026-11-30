@@ -76,6 +76,7 @@ This folder keeps the console output of those runs, together with the reviewer p
 | `r30_web_types.log` | `r30_web_types_prompt.md` | Two test type errors from r28/r29 that `npm run web:check` caught in CI (the Pages deploy for 617dbe3 failed); fixed, and `web:check` added to Kiro's own checks |
 | `r31_bubble.log` | `r31_bubble_prompt.md` | The BOO bubble was cut off at the right edge at 375 px and overlapped the stamp: it now follows the percentage side, and the stamp lands after the bubble |
 | `r32_final_review.log` | `r32_final_review_prompt.md` | Final review: "How we counted" said 9 comebacks via Revert next to cards saying 10; the label now says it counts listed tombstones and the note gives 36 (10 via Revert). Switching graveyard chips now resets the frame's scroll |
+| `r33_fixture_scroll.log` | `r33_fixture_scroll_prompt.md` | Live check of r32: `haunted-http` still opened on an empty frame. The previous view's ResizeObserver and scroll listener kept re-centring on the old stone; they are now removed on every chip switch |
 | `experiments/E1a.log` … `E3.log` | (script in the reviewer's workspace, described in `research/agent-experiments.md`) | Experiments for the review's questions: instruction only (no guard) ×2, vague prompt with and without the guard |
 
 ## Rehearsals: Kiro as the test subject
