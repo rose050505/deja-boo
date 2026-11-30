@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { runIndexCommand, SHALLOW_WARNING, zeroWarning } from './index-command.js';
 import { runCheck } from './check-command.js';
 import { decideHook } from './hook-command.js';
-import { pickReplay, runTry } from './try-command.js';
+import { aliveNote, pickReplay, runTry } from './try-command.js';
 import { corruptLine, DEFAULT_THRESHOLDS, readGraveyard } from '../watch/load.js';
 import { repoRoot } from '../watch/root.js';
 import { git } from '../watch/head.js';
@@ -246,6 +246,28 @@ describe('deja-boo try (item 11)', () => {
     expect(pickReplay(yard(small, big), th)).toMatchObject({ kind: 'largest', tombstone: { id: 'big' } });
     expect(pickReplay(yard(small, big, back), th)).toMatchObject({ kind: 'comeback', tombstone: { id: 'back' } });
     expect(pickReplay(yard(small, big, mk('rev', 10, { causeOfDeath: 'Revert "x"', buriedAtTimestamp: 1 })), th)).toMatchObject({ kind: 'Revert' });
+  });
+
+  it('prefers a stone that is not alive at HEAD inside each group, and falls back to an alive one with a note', () => {
+    const mk = (id: string, over: Record<string, unknown> = {}): Tombstone => {
+      const lines = Array.from({ length: 10 }, (_, i) => `  const ${id}${i} = ${id}Call${i}(arg${i}, ${i * 7}, opts.${id});`);
+      return {
+        id, path: `src/${id}.ts`, language: 'typescript', buriedAt: '2024-01-01T00:00:00Z', buriedAtTimestamp: 1704067200, commit: id.padEnd(40, '0'), author: 'a@b.c',
+        causeOfDeath: 'Revert "x"', links: [], revivals: [], deaths: [], lines, fingerprint: fingerprintLines(lines, { ...DEFAULT_MINER_CONFIG, language: 'typescript' }), ...over,
+      };
+    };
+    const yard = (...tombstones: Tombstone[]): Graveyard => ({ tombstones, stats: {} as Graveyard['stats'] });
+    const th = { ...DEFAULT_THRESHOLDS };
+    const newerAlive = mk('alive', { aliveAtHead: true, buriedAtTimestamp: 1800000000 });
+    const olderDead = mk('dead', { aliveAtHead: false, buriedAtTimestamp: 1 });
+    expect(pickReplay(yard(newerAlive, olderDead), th)).toMatchObject({ kind: 'Revert', tombstone: { id: 'dead' } });
+    expect(pickReplay(yard(newerAlive), th)).toMatchObject({ kind: 'Revert', tombstone: { id: 'alive' } });
+    // a dead non-Revert does not outrank an alive Revert: group order stays
+    const deadPlain = mk('plain', { causeOfDeath: 'drop it', aliveAtHead: false });
+    expect(pickReplay(yard(newerAlive, deadPlain), th)).toMatchObject({ kind: 'Revert', tombstone: { id: 'alive' } });
+    expect(aliveNote(newerAlive)).toContain('still in the tree at HEAD');
+    expect(aliveNote(newerAlive)).toContain('is clean');
+    expect(aliveNote(olderDead)).toBe('');
   });
 
   it('missing graveyard: exit 3, nothing replayed', () => {

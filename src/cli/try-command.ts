@@ -23,7 +23,7 @@ const lastComeback = (t: Tombstone): number =>
 
 /**
  * The burial `try` replays: the newest Revert tombstone, else the tombstone with the newest comeback, else the largest tombstone.
- * Only a tombstone whose own lines raise an alarm (warn or block) under `thresholds` is chosen, so the replay always shows something.
+ * Within each group a tombstone that is not alive at HEAD wins over one that is. Only a tombstone whose own lines raise an alarm (warn or block) under `thresholds` is chosen, so the replay always shows something.
  * Invariant: the choice is a function of the graveyard alone (same graveyard, same pick); the result, when present, raises at least a warn when checked against the same graveyard.
  */
 export function pickReplay(graveyard: Graveyard, thresholds: Thresholds, minHashes: number = DEFAULT_MIN_HASHES): Replay | undefined {
@@ -39,7 +39,7 @@ export function pickReplay(graveyard: Graveyard, thresholds: Thresholds, minHash
     { kind: 'largest', list: [...usable].sort((a, b) => b.lines.length - a.lines.length || newestFirst(a, b)) },
   ];
   for (const { kind, list } of groups) {
-    const found = list.find(raises);
+    const found = list.find(t => t.aliveAtHead !== true && raises(t)) ?? list.find(raises);
     if (found !== undefined) return { tombstone: found, kind };
   }
   return undefined;
@@ -50,6 +50,11 @@ const KIND_TEXT: Record<ReplayKind, string> = {
   comeback: 'the most recent comeback in the history (no Revert raised an alarm)',
   largest: 'the largest buried block (there is no Revert or comeback)',
 };
+
+/** The intro line for a replay of a tombstone that is alive at HEAD; empty for a dead one. */
+export function aliveNote(t: Tombstone): string {
+  return t.aliveAtHead === true ? `Note: this code was later added back and is still in the tree at HEAD, so deja-boo check on ${t.path} is clean.\n` : '';
+}
 
 export interface TryResult { exitCode: 0 | 1 | 3; stdout: string; stderr: string }
 
@@ -74,7 +79,8 @@ export function runTry(cwd: string): TryResult {
     const file = join(dir, basename(t.path));
     writeFileSync(file, t.lines.join('\n') + '\n', 'utf8');
     const r = runCheck(t.lines.join('\n') + '\n', file, root, { head: false });
-    const intro = `Replaying ${KIND_TEXT[pick.kind]}: ${t.path}, buried ${t.buriedAt.slice(0, 10)} in ${t.commit.slice(0, 7)}.\nThe deleted lines were written to a temporary file and checked like any new code:\n\n`;
+    const alive = aliveNote(t);
+    const intro = `Replaying ${KIND_TEXT[pick.kind]}: ${t.path}, buried ${t.buriedAt.slice(0, 10)} in ${t.commit.slice(0, 7)}.\nThe deleted lines were written to a temporary file and checked like any new code:\n${alive}\n`;
     const outro = `\nThis was a replay of a real burial from this repository's history, not code you wrote. Your own code is checked the same way: deja-boo check <file>, or by the write hook.\n`;
     return { exitCode: 0, stdout: `${intro}${r.stdout}${outro}`, stderr: r.stderr.replace(/^\u2713 clean:.*\n/m, '') };
   } finally {
