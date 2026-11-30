@@ -6,7 +6,7 @@
 
 ![On the live page, "Paste what Kiro wrote" raises a ghost from the real 2020 requests Revert: BLOCKED, with the commit and the reason quoted from PR #5353](docs/media/demo.gif)
 
-**For judges, in about 5 minutes:** ① the demo video below ② on the live page, press **Paste what Kiro wrote** ③ on any repository with some history (Node 24+): `npx -y github:rose050505/deja-boo index` (about 10 s for click's 3,400 commits, 30 s for express), then `npx -y github:rose050505/deja-boo try`, which replays a real burial from that repository's own history so you see an alarm. You can also open the `.deja-boo/graveyard.json` it writes on the live page.
+**For judges, in about 5 minutes:** ① the demo video below ② on the live page, press **Paste what Kiro wrote** ③ on any repository with some history (Node 24+): `npx -y github:rose050505/deja-boo index` (about 30 s the first time on click, including the install; about 15 s after that), then `npx -y github:rose050505/deja-boo try`, which replays a real burial from that repository's own history so you see an alarm. You can also open the `.deja-boo/graveyard.json` it writes on the live page.
 
 AI coding agents don't read git history. Ask one to "add caching" and it may happily re-create the exact code your team deleted months ago because it leaked memory. Déjà Boo mines your git history for deleted code (*tombstones*), and when an agent or a human is about to write that code again (*a revenant*), it raises a ghost with the evidence: when it died, why, and in which commit.
 
@@ -17,7 +17,7 @@ AI coding agents don't read git history. Ask one to "add caching" and it may hap
 **🎥 Demo video (2:54): https://youtu.be/E0bHgE6uA8I** (Kiro CLI with and without the guard on real psf/requests history)
 
 ## Status
-All four specs are implemented, with 888 unit and property tests (two real-history tests also need a local psf/requests clone and are skipped without one).
+All four specs are implemented, with 890 unit and property tests (two real-history tests also need a local psf/requests clone and are skipped without one).
 - ✅ **Graveyard miner** (`deja-boo index`): spec [`graveyard-miner`](.kiro/specs/graveyard-miner/). Indexes express (5,701 commits) in about 30 s.
 - ✅ **Revenant watch**: `deja-boo check`, the Kiro guard hooks (`PreToolUse` write + `Stop` diff) and the MCP server. Spec [`revenant-watch`](.kiro/specs/revenant-watch/).
 - ✅ **Haunted graveyard** web app, deployed to GitHub Pages. Spec [`haunted-graveyard`](.kiro/specs/haunted-graveyard/).

@@ -1,0 +1,64 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`try` now replays only a tombstone that `check` shows first for its own lines, so the intro and the BLOCK name the same tombstone. This is commit 867084c. The change is one line in `pickReplay` in `src/cli/try-command.ts`. The candidate test is now `hits[0]?.tombstone.id === t.id`, where `hits` comes from the same `findRevenants` call with the same thresholds, `before` and `minHashes`. Group order, the preference for tombstones not alive at HEAD, the fallback and the alive note are unchanged. `check` and the matcher are untouched.
+
+**Test:** the new case in `guard-paths.test.ts` has two tombstones with identical lines, `aaa` (a "format" cause) and `zzz` (a newer Revert). Ties go to the lower id, so `aaa` is the top hit. `zzz` is skipped, and the pick falls through to `aaa` under the "largest" group. When `aaa` is itself a Revert, it is picked as the Revert.
+
+**Checks:** `npm test` passes with 890 tests in 63 files (it was 889 before the new test). `npx tsc --noEmit`, `npm run web:check`, `npm run build` and `npm run web:build` all pass.
+
+**Click:** the output below is the first 20 lines of `try` on the click checkout. The intro and the BLOCK both give commit 7e6a98f and the cause "revert path prefix stripping, modify test to work with prefix", so they match. The pick is now a different tombstone from the one in your report: `src/click/types.py`, buried 2021-08-12. The `core.py` / bb7be1f case no longer qualifies, because `check` doesn't show it first.
+
+```
+Replaying the most recent Revert in the history: src/click/types.py, buried 2021-08-12 in 7e6a98f.
+The deleted lines were written to a temporary file and checked like any new code:
+
+👻 BLOCK tombstone e4f2183a1b67624f344d9b4eb380aac906382176
+  path:        src/click/types.py
+  commit:      7e6a98f7effee29e304af9e0ed16a01947077c79
+  buried:      2021-08-12T20:15:57+01:00
+  cause:       revert path prefix stripping, modify test to work with prefix
+  matched:     lines 1-14 of the input
+  similarity:  1.00  containment: 1.00
+  deleted lines:
+    -                     # absolute links
+    -                     if os.path.isabs(rv):
+    -                         # os.readlink prepends path prefixes to absolute
+    -                         # links in windows.
+    -                         # https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file#win32-file-namespaces
+    -                         # Here we strip prefix from the resolved path
+    -                         rv_drive, rv_path = os.path.splitdrive(rv)
+    -                         stripped_rv_drive = rv_drive.split(os.path.sep)[-1]
+    -                         rv = os.path.join(stripped_rv_drive, rv_path)
+```
+
+**requests:** there was no psf/requests checkout in the clitest directory, so I did not run `try` on it.
+
+The commit includes only `src/cli`. `README.md` has an uncommitted change that was there before I started, and I left it alone. The `docs/kiro-runs/r34_*` and `r35_*` files were already untracked and are also untouched.
