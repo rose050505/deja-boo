@@ -16,6 +16,7 @@ import { createGraveyardSource } from '../mcp/source.js';
 import { validateGraveyard } from '../core/validate.js';
 import { NEXT_STEP } from './comebacks.js';
 import { fingerprintLines } from '../core/match.js';
+import { findRevenants } from '../core/watch.js';
 import { DEFAULT_MINER_CONFIG } from '../core/types.js';
 import type { Graveyard, Tombstone } from '../core/types.js';
 
@@ -268,6 +269,24 @@ describe('deja-boo try (item 11)', () => {
     expect(aliveNote(newerAlive)).toContain('still in the tree at HEAD');
     expect(aliveNote(newerAlive)).toContain('is clean');
     expect(aliveNote(olderDead)).toBe('');
+  });
+
+  it('only replays a stone that check shows first when two stones share the same lines', () => {
+    const lines = Array.from({ length: 10 }, (_, i) => `  const dup${i} = dupCall${i}(arg${i}, ${i * 7}, opts.dup);`);
+    const mk = (id: string, over: Record<string, unknown> = {}): Tombstone => ({
+      id, path: 'src/dup.ts', language: 'typescript', buriedAt: '2024-01-01T00:00:00Z', buriedAtTimestamp: 1, commit: id.padEnd(40, '0'), author: 'a@b.c',
+      causeOfDeath: 'Revert "x"', links: [], revivals: [], deaths: [], lines, fingerprint: fingerprintLines(lines, { ...DEFAULT_MINER_CONFIG, language: 'typescript' }), ...over,
+    });
+    const yard = (...tombstones: Tombstone[]): Graveyard => ({ tombstones, stats: {} as Graveyard['stats'] });
+    const th = { ...DEFAULT_THRESHOLDS };
+    const top = mk('aaa', { causeOfDeath: 'Apply format guidelines', buriedAtTimestamp: 1 });
+    const second = mk('zzz', { buriedAtTimestamp: 1800000000 });
+    // equal similarity: check lists the lower id first, so the newer Revert 'zzz' is not the replay
+    expect(findRevenants(yard(top, second), lines, th)[0]?.tombstone.id).toBe('aaa');
+    expect(pickReplay(yard(top, second), th)).toMatchObject({ kind: 'largest', tombstone: { id: 'aaa' } });
+    // when the top hit is itself a Revert, it is the Revert pick even though it is older
+    const topRevert = mk('aaa', { buriedAtTimestamp: 1 });
+    expect(pickReplay(yard(topRevert, second), th)).toMatchObject({ kind: 'Revert', tombstone: { id: 'aaa' } });
   });
 
   it('missing graveyard: exit 3, nothing replayed', () => {

@@ -23,15 +23,15 @@ const lastComeback = (t: Tombstone): number =>
 
 /**
  * The burial `try` replays: the newest Revert tombstone, else the tombstone with the newest comeback, else the largest tombstone.
- * Within each group a tombstone that is not alive at HEAD wins over one that is. Only a tombstone whose own lines raise an alarm (warn or block) under `thresholds` is chosen, so the replay always shows something.
- * Invariant: the choice is a function of the graveyard alone (same graveyard, same pick); the result, when present, raises at least a warn when checked against the same graveyard.
+ * Within each group a tombstone that is not alive at HEAD wins over one that is. Only a tombstone that `check` would show first for its own lines (the top hit of `findRevenants` under `thresholds`) is chosen, so the intro and the first BLOCK name the same tombstone.
+ * Invariant: the choice is a function of the graveyard alone (same graveyard, same pick); the result, when present, is the first hit when its lines are checked against the same graveyard.
  */
 export function pickReplay(graveyard: Graveyard, thresholds: Thresholds, minHashes: number = DEFAULT_MIN_HASHES): Replay | undefined {
   const skip = resolveSkipPatterns();
   const usable = graveyard.tombstones.filter(t => t.lines.length > 0 && !isSkippedPath(basename(t.path), skip));
   const raises = (t: Tombstone): boolean => {
     const hits = findRevenants(graveyard, t.lines, thresholds, undefined, { minHashes });
-    return hits.some(h => h.tombstone.id === t.id);
+    return hits[0]?.tombstone.id === t.id;
   };
   const groups: { kind: ReplayKind; list: Tombstone[] }[] = [
     { kind: 'Revert', list: usable.filter(t => isRevertSubject(t.causeOfDeath)).sort(newestFirst) },
