@@ -133,6 +133,9 @@ export function captionFor(t: WebTombstone): string {
 let escHide: () => void = () => undefined;
 if (typeof document !== 'undefined') document.addEventListener('keydown', e => { if (e.key === 'Escape') escHide(); });
 
+/** Which graveyard each frame last showed, so a different one starts at the left edge. */
+const mountedRepo = new WeakMap<HTMLElement, string>();
+
 export function mountGraveyard(
   scroll: HTMLElement,
   caption: HTMLElement,
@@ -215,6 +218,8 @@ export function mountGraveyard(
   }, true);
 
   scroll.append(h('div', { class: 'gy-inner', style: `width:calc(var(--label-w) + ${layout.width}px)` }, labels, svg));
+  if (mountedRepo.get(scroll) !== repo.name) scroll.scrollTo({ left: 0, top: 0, behavior: 'auto' });
+  mountedRepo.set(scroll, repo.name);
   const boxes = new Map(layout.stones.map(b => [b.id, b] as const));
   /** Put the stone label on the side of the stone that is visible; hidden while the big ghost stands on that stone. */
   let labelHidden = false;

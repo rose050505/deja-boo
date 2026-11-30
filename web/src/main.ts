@@ -62,7 +62,7 @@ function renderStats(el: HTMLElement, more: HTMLElement, st: SiteStats): void {
     ['tombstones mined', fmt(st.tombstones)],
     ...(st.tombstonesShown !== undefined ? [['tombstones listed', fmt(st.tombstonesShown)] as [string, string]] : []),
     ['comebacks of listed tombstones', fmt(st.revivals)],
-    ['comebacks via Revert', fmt(st.revivalsViaRevert)],
+    ['comebacks via Revert (listed tombstones)', fmt(st.revivalsViaRevert)],
     ['median gap', st.medianRevivalGapDays === null ? 'n/a' : `${st.medianRevivalGapDays} days`],
   ];
   clear(more);
@@ -70,7 +70,7 @@ function renderStats(el: HTMLElement, more: HTMLElement, st: SiteStats): void {
     h('dl', { class: 'stat-list' }, ...items.map(([k, v]) => statCard(v, k))),
     h('p', { class: 'muted small' }, `Measured by the deja-boo CLI on ${st.repos} public repos (requests, express, axios, flask, got, httpie/cli) when this page was built. Gap = days from burial to revival. A revival is one commit (one patch), however many tombstones it brings back.${
       st.revivalsAllTombstones !== undefined && st.revivalsAllTombstones !== st.revivals
-        ? ` The list leaves out tombstones whose code is still alive at HEAD; counting their revivals too gives ${fmt(st.revivalsAllTombstones)}.`
+        ? ` The list leaves out tombstones whose code is still alive at HEAD; counting their revivals too gives ${fmt(st.revivalsAllTombstones)}${st.revivalsViaRevertAllTombstones !== undefined ? ` (${fmt(st.revivalsViaRevertAllTombstones)} via Revert)` : ''}.`
         : ''}`),
     h('p', { class: 'muted small' }, `${fmt(n.confirmedReal)} confirmed real (${fmt(n.confirmedRealViaRevert)} of the Reverts) is the AI reviewers' count, not in stats.json: see `, ext(EVIDENCE.labels, 'research/labels/'), ' and the ', ext(EVIDENCE.readme, 'README'), '.'),
   );

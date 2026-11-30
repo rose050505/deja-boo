@@ -115,3 +115,17 @@ describe('Task 21: text equivalents and motion for F, G, H', () => {
     expect(r).not.toMatch(/animation|transition/);
   });
 });
+
+describe('How we counted wording and chip scroll reset', () => {
+  const main = read('./main.ts');
+  const view = read('./graveyard-view.ts');
+  it('labels the Revert figure as listed tombstones and gives the all-tombstones Revert figure from stats', () => {
+    expect(main).toContain("'comebacks via Revert (listed tombstones)'");
+    expect(main).toContain('fmt(st.revivalsViaRevertAllTombstones)} via Revert)');
+    expect(main).toContain('st.revivalsViaRevertAllTombstones !== undefined');
+  });
+  it('resets the frame scroll only when a different graveyard is mounted', () => {
+    expect(view).toContain('mountedRepo.get(scroll) !== repo.name');
+    expect(view).toContain("scroll.scrollTo({ left: 0, top: 0, behavior: 'auto' })");
+  });
+});
